@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Aahaar Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+  /* Same system as the landing page: white page on a hairline-framed column, pink -> lavender -> sky accents,
+     bright sky-blue buttons; this page adds the halftone texture and tables for the interaction inventory. */
+  :root {
+    color-scheme: light;
+    --white: #ffffff; --ink: #16151b; --grey: #6f6d78; --line: #eeebf0; --tile: #f7f5f8;
+    --cta: #6cc3ff;
+    --pink: #ffc2d8; --pink-soft: #ffeaf2; --pink-deep: #ef7fa6;
+    --lav: #d8cbfd; --lav-soft: #f1ecff; --lav-deep: #a58cf0;
+    --sky: #bcd8ff; --sky-soft: #e8f1ff; --turq: #7fd6cb; --turq-soft: #e4f7f4;
+    --hatch: rgba(22,21,27,.055);
+    --sans: "Geist", "Segoe UI", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+    --serif: "Instrument Serif", Georgia, serif;
+    --col: 1180px;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--white); }
+  a { color: inherit; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--lav-deep); outline-offset: 3px; border-radius: 6px; }
+
+  .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .frame { max-width: var(--col); margin: 0 auto; position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .pad { padding-inline: clamp(16px, 4vw, 56px); }
+  .rule { border-top: 1px solid var(--line); }
+  .mono { font-family: var(--mono); font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); }
+  .h2 { font-size: clamp(2rem, 4.8vw, 3.4rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 500; margin: 0; text-wrap: balance; }
+  .h2 .dim { color: var(--grey); }
+  .lede { color: var(--grey); max-width: 56ch; margin: 0; font-size: 1.05rem; }
+  .sec { padding-block: clamp(4rem, 9vw, 6.5rem); display: grid; gap: clamp(2rem, 4vw, 3rem); }
+  /* Section heads: eyebrow then heading, stacked in one column */
+  .sec-head { display: grid; gap: 1.1rem; max-width: 960px; }
+
+  /* Body copy in one vertical flow, with key phrases marked like a highlighter pen */
+  .story { display: grid; gap: 1.4rem; max-width: 760px; }
+  .story p { margin: 0; font-size: clamp(1.15rem, 1.9vw, 1.45rem); line-height: 1.5; letter-spacing: -.012em; color: #3f3d48; }
+  .story .pullquote { margin-top: .8rem; }
+  mark.hl { color: inherit; padding: 0 .1em; border-radius: .2em; background: linear-gradient(100deg, rgba(255,186,212,.9), rgba(214,200,253,.9)) no-repeat 0 90% / 0% 58%; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 1.1s var(--ease) .3s; }
+  mark.hl.b { background-image: linear-gradient(100deg, rgba(198,222,255,.95), rgba(214,200,253,.9)); }
+  .in mark.hl, html:not(.anim) mark.hl { background-size: 100% 58%; }
+
+  .progress { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), var(--cta)); z-index: 70; }
+
+  /* Buttons: same as the landing page, sky blue with a solid white ripple fill on hover */
+  .btn { position: relative; display: inline-flex; align-items: center; gap: .5rem; font: 500 .95rem var(--sans); padding: .85rem 1.3rem; border: 0; border-radius: 999px; text-decoration: none; cursor: pointer; color: var(--ink); overflow: hidden; isolation: isolate; transition: box-shadow .4s, transform .35s var(--ease); }
+  .btn-cta { background-color: var(--cta); box-shadow: 0 10px 26px -10px rgba(76,170,255,.75); }
+  .btn-cta:hover { box-shadow: 0 12px 30px -12px rgba(76,170,255,.5); }
+  .btn-ghost { background-color: #fff; box-shadow: inset 0 0 0 1px var(--line); --fill: var(--cta); }
+  .btn .arr { display: inline-block; transition: transform .35s var(--ease); }
+  .btn:hover .arr { transform: translateX(4px) rotate(-45deg); }
+  .btn .back { display: inline-block; transition: transform .35s var(--ease); }
+  .btn:hover .back { transform: translateX(-4px); }
+  .btn .fill { position: absolute; z-index: -1; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; background: var(--fill, #fff); pointer-events: none; transform: translate(-50%, -50%) scale(0); transition: transform .6s var(--ease); }
+
+  .slot { position: relative; overflow: hidden; display: grid; place-items: center; text-align: center; max-width: 100%; background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 12px), var(--tile); border: 1px dashed rgba(22,21,27,.16); }
+  .slot-label { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); background: rgba(255,255,255,.9); padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--line); }
+
+  /* Nav */
+  .nav-wrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); z-index: 50; display: flex; justify-content: center; pointer-events: none; height: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .nav { pointer-events: auto; display: flex; align-items: center; gap: clamp(.6rem, 2vw, 1.6rem); height: max-content; background: rgba(255,255,255,.74); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgba(22,21,27,.08); border-radius: 999px; padding: 6px 6px 6px 18px; box-shadow: 0 14px 34px -20px rgba(22,21,27,.45); max-width: 100%; transition: transform .4s var(--ease); }
+  .nav.hide { transform: translateY(-150%); }
+  .logo { font-weight: 800; letter-spacing: -.05em; font-size: 1.15rem; text-decoration: none; }
+  .logo b { color: var(--pink-deep); }
+  .nav ul { display: flex; gap: clamp(.6rem, 2vw, 1.4rem); list-style: none; margin: 0; padding: 0; font-size: .92rem; color: var(--grey); }
+  .nav ul a { text-decoration: none; position: relative; }
+  .nav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep)); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
+  .nav ul a:hover { color: var(--ink); }
+  .nav ul a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav .btn { padding: .55rem 1.05rem; font-size: .88rem; }
+
+  /* Hero: the project card, grown to fill the first screen */
+  .hero { padding-block: 100px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  /* Cover: Anshika's 16:9 slide, shown whole with the same rounded frame as the landing page hero */
+  .cover { position: relative; overflow: hidden; border-radius: 26px; background: #262928; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 132px) * 16 / 9)); margin-inline: auto; animation: coverIn 1.1s var(--ease) both; }
+  .cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @keyframes coverIn { from { opacity: 0; transform: translateY(30px) scale(.98); } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 900px) { .hero { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+
+  /* Facts row */
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .facts > div { padding: 1.4rem clamp(16px, 2.5vw, 28px); border-right: 1px solid var(--line); display: grid; gap: .35rem; }
+  .facts > div:last-child { border-right: 0; }
+  .facts b { font-weight: 500; font-size: 1rem; }
+
+  /* Context */
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
+  .two p { margin: 0 0 1rem; color: #3f3d48; max-width: 56ch; }
+  .pullquote { margin: 0; font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -.01em; padding-left: 1.2rem; border-left: 2px solid; border-image: linear-gradient(var(--pink-deep), var(--lav-deep), var(--cta)) 1; }
+
+  /* Challenge: big statement */
+  .hmw { margin: 0; font-size: clamp(2rem, 5.2vw, 4.2rem); line-height: 1; letter-spacing: -.045em; font-weight: 800; text-transform: uppercase; text-wrap: balance; }
+  .hmw .g { background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), #6aa8f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Criteria cards (the four questions) */
+  .crit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  /* Compact question cards: italic title, then the question; height follows the content */
+  .crit h3 { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; color: var(--grey); }
+  /* Minimal white cards: override the gradient set on each card */
+  .crit article { background: #fff !important; border: 1px solid var(--line); }
+  .crit article:hover { box-shadow: 0 24px 40px -28px rgba(22,21,27,.25) !important; }
+  .crit article { position: relative; border-radius: 20px; overflow: hidden; padding: 1.4rem 1.3rem 1.5rem; display: grid; align-content: start; gap: .6rem; background: linear-gradient(165deg, var(--b1), var(--b2)); transition: transform .5s var(--ease), box-shadow .5s; }
+  .crit article:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgba(165,140,240,.6); }
+  .crit .q { margin: 0; font-size: .98rem; line-height: 1.4; color: #2b2a33; max-width: 26ch; }
+  /* Big word sits left, tucked under the bottom edge and slightly faded; on hover it rises into full view */
+  .crit .word, .ifo2 .word { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding-left: 1.1rem; text-align: left; white-space: nowrap; line-height: .78; }
+  .crit .word span, .ifo2 .word span { display: inline-block; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.045em; color: #fff; opacity: .75; transform: translateY(.36em) scaleY(1.4); transform-origin: 0 100%; transition: transform .6s var(--ease), opacity .4s; }
+  .crit article:hover .word span, .ifo2 article:hover .word span { opacity: 1; transform: translateY(-.06em) scaleY(1.4); }
+
+  /* Input -> Feedback -> Output, as three cards in the same family, joined by round links */
+  .ifo2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+  .ifo2 article { position: relative; overflow: hidden; border-radius: 20px; min-height: 360px; padding: 1.3rem 1.3rem 5rem; display: grid; align-content: start; gap: .9rem; background: linear-gradient(165deg, var(--b1), var(--b2)); transition: transform .5s var(--ease), box-shadow .5s; }
+  .ifo2 article:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgba(165,140,240,.6); }
+  .ifo2 .mono { color: #2b2a33; }
+  .ifo2 ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .ifo2 li { font-size: .92rem; color: #2b2a33; padding: .4rem .75rem; border-radius: 999px; background: rgba(255,255,255,.6); transition: background .3s, transform .3s var(--ease); }
+  .ifo2 li:hover { background: #fff; transform: translateY(-2px); }
+  .ifo2 .link { position: relative; z-index: 2; width: 46px; height: 46px; margin-inline: -16px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.1rem; box-shadow: 0 8px 20px -8px rgba(22,21,27,.35); }
+
+  /* Objectives */
+  .obj { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; counter-reset: o; }
+  .obj li { counter-increment: o; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .obj li::before { content: "0" counter(o); font-family: var(--mono); font-size: .8rem; color: var(--grey); padding-top: .2rem; }
+
+  /* Process accordion (same as the landing page) */
+  .steps { border-top: 1px solid var(--line); }
+  .steps details { border-bottom: 1px solid var(--line); position: relative; }
+  .steps details::before { content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep)); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+  .steps details:hover::before, .steps details[open]::before { transform: scaleX(1); }
+  .steps summary { list-style: none; display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding-block: 1.4rem; }
+  .steps summary::-webkit-details-marker { display: none; }
+  .steps .n { font-family: var(--mono); font-size: .85rem; color: var(--grey); }
+  .steps .t { font-size: clamp(1.3rem, 2.6vw, 1.9rem); letter-spacing: -.035em; font-weight: 500; transition: transform .45s var(--ease); }
+  .steps summary:hover .t { transform: translateX(10px); }
+  .steps .plus { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: transform .4s var(--ease), background .3s; font-size: 1.1rem; }
+  .steps summary:hover .plus { background: var(--pink-soft); }
+  .steps details[open] .plus { transform: rotate(45deg); background: var(--pink); border-color: var(--pink); }
+  .steps .detail { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; padding-bottom: 1.6rem; }
+  .steps .detail div { grid-column: 2; color: #4a4853; max-width: 66ch; }
+  .steps .detail p { margin: 0 0 .6rem; }
+  .steps .detail ul { margin: 0; padding-left: 1.1rem; }
+
+  /* Input methods */
+  .inputs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .inputs div { border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem; display: grid; gap: .5rem; align-content: start; background: #fff; transition: border-color .3s, background .3s, transform .4s var(--ease); }
+  .inputs div:hover { border-color: var(--pink); background: var(--pink-soft); transform: translateY(-4px); }
+  .inputs b { font-size: 1.3rem; font-weight: 600; letter-spacing: -.03em; }
+  .inputs span { font-size: .9rem; color: var(--grey); }
+  .inputs i { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(150deg, var(--sky-soft), var(--lav-soft)); display: grid; place-items: center; font-style: normal; }
+  .inputs svg { width: 22px; height: 22px; }
+  .note { font-size: .9rem; color: var(--grey); margin: 0; }
+
+  /* Input -> Feedback -> Output */
+  .ifo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  .ifo .box { border-radius: 20px; padding: 1.4rem; display: grid; gap: .7rem; align-content: start; }
+  .ifo .box h3 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.04em; text-transform: uppercase; }
+  .ifo .box p { margin: 0; color: #3f3d48; font-size: .95rem; }
+  .ifo .box ul { margin: 0; padding-left: 1.1rem; color: #4a4853; font-size: .92rem; }
+  .ifo .in { background: var(--pink-soft); } .ifo .fb { background: var(--lav-soft); } .ifo .out { background: var(--sky-soft); }
+  .ifo .arrow { display: grid; place-items: center; font-size: 1.4rem; color: var(--grey); }
+  .chain { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .chain span { padding: .5rem .9rem; border-radius: 999px; background: var(--tile); font-size: .9rem; }
+  .chain em { font-style: normal; color: var(--grey); }
+  .callout { border-radius: 18px; padding: 1.1rem 1.3rem; background: linear-gradient(90deg, var(--pink-soft), var(--lav-soft), var(--sky-soft)); font-size: .98rem; }
+
+  /* Inventory */
+  .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .filters button { font: 500 .88rem var(--sans); border: 1px solid var(--line); background: #fff; color: var(--grey); padding: .5rem .95rem; border-radius: 999px; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+  .filters button:hover { border-color: var(--lav); color: var(--ink); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .filters button small { font-family: var(--mono); opacity: .7; margin-left: .3rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: .92rem; }
+  th { text-align: left; font-family: var(--mono); font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); font-weight: 400; padding: .9rem 1rem; background: var(--tile); }
+  td { padding: .95rem 1rem; border-top: 1px solid var(--line); vertical-align: top; color: #3f3d48; }
+  td:first-child { font-family: var(--mono); color: var(--grey); width: 3.5rem; font-variant-numeric: tabular-nums; }
+  td:nth-child(2) { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  tbody tr { transition: background .25s; }
+  tbody tr:hover { background: #fbfaff; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; padding: .2rem .5rem; border-radius: 6px; margin-bottom: .35rem; }
+  .t-Tap { background: var(--pink-soft); } .t-Slide { background: var(--lav-soft); } .t-Swipe { background: var(--sky-soft); } .t-Drag { background: var(--turq-soft); } .t-Select { background: #fff0e6; }
+
+  /* Visual states */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .state { border: 1px solid var(--line); border-radius: 20px; padding: 12px; display: grid; gap: .8rem; }
+  .state .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .state .slot { aspect-ratio: 4 / 3; border-radius: 12px; }
+  /* Each pair's frames keep their own aspect ratio, so nothing is cropped */
+  .state figure { margin: 0; display: grid; gap: .5rem; }
+  .state .shot { aspect-ratio: var(--ar, 4 / 3); border-radius: 12px; overflow: hidden; background: var(--bg, #353535); }
+  .state .shot img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .6s var(--ease); }
+  .state:hover .shot img { transform: scale(1.03); }
+  /* An odd last card spans the row instead of sitting alone; its frames keep a modest size */
+  .state:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .state:last-child:nth-child(odd) .pair { max-width: 620px; }
+  .state figcaption { font-family: var(--mono); font-size: .66rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); padding-left: .2rem; }
+  .state figure + figure figcaption { color: var(--lav-deep); }
+  .flow { border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 1rem; }
+  .flow-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; flex-wrap: wrap; padding: .2rem .3rem 0; }
+  .flow-head h3 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
+  .flow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: f; }
+  .flow-steps figure { margin: 0; display: grid; gap: .6rem; }
+  .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-steps .shot { aspect-ratio: 1728 / 1117; border-radius: 12px; overflow: hidden; background: #2a2c2a; }
+  .flow-steps .shot img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .6s var(--ease); }
+  .flow-steps figure:hover .shot img { transform: scale(1.03); }
+  .flow-steps figcaption { font-size: .9rem; color: #3f3d48; display: flex; gap: .5rem; }
+  .flow-steps figcaption b { font-family: var(--mono); font-size: .75rem; font-weight: 400; color: var(--lav-deep); padding-top: .15rem; }
+  @media (max-width: 640px) { .flow-steps { grid-template-columns: minmax(0, 1fr); } }
+  /* Objectives: plain text flow (a grid here made each highlighted phrase its own cell) */
+  .obj li { display: block; position: relative; padding-left: 3.4rem; }
+  .obj li::before { position: absolute; left: 0; top: 1.2rem; }
+  .state h3 { margin: 0 .3rem .3rem; font-size: 1.05rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .state h3 span { font-family: var(--mono); font-size: .7rem; font-weight: 400; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; align-self: center; }
+
+  /* Evaluation */
+  .rubric td:first-child { font-family: var(--sans); color: var(--ink); font-weight: 500; width: auto; }
+  .rubric td:nth-child(2) { font-weight: 400; color: #3f3d48; white-space: normal; }
+  .score-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .score-scale div { border-radius: 16px; padding: 1rem; display: grid; gap: .3rem; background: var(--tile); }
+  .score-scale b { font-size: 1.8rem; font-weight: 800; letter-spacing: -.04em; }
+  .score-scale span { font-size: .85rem; color: var(--grey); }
+  .score-scale div:first-child { background: linear-gradient(150deg, var(--sky-soft), var(--lav-soft)); }
+  .pending { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--lav-deep); background: var(--lav-soft); padding: .2rem .5rem; border-radius: 6px; white-space: nowrap; }
+
+  /* Principles */
+  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .principles div { border-radius: 20px; padding: 1.4rem; border: 1px solid var(--line); display: grid; gap: .6rem; align-content: start; transition: transform .4s var(--ease), border-color .3s; }
+  .principles div:hover { transform: translateY(-4px); border-color: var(--lav); }
+  .principles b { font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
+  .principles p { margin: 0; color: var(--grey); font-size: .95rem; }
+
+  /* Outcome */
+  .outcome p { margin: 0 0 1rem; color: #3f3d48; max-width: 60ch; }
+  .next-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .next-list li { padding: .85rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; color: #3f3d48; }
+  .next-list li::before { content: "→"; color: var(--lav-deep); }
+  .closing { text-align: center; display: grid; gap: 1.6rem; justify-items: center; }
+  .closing p { margin: 0; font-size: clamp(1.8rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 800; text-transform: uppercase; max-width: 18ch; text-wrap: balance; }
+  .closing p .g { background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), #6aa8f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ctas { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+
+  .band { background: linear-gradient(90deg, var(--pink), var(--lav), var(--sky)); color: var(--ink); }
+  .band .frame { border-color: rgba(22,21,27,.08); }
+  .band p { margin: 0; padding-block: 1rem; font-size: .9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .band a { text-decoration: none; } .band a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Scroll reveal (only when JS enables it) */
+  .anim .reveal { opacity: 0; transform: translateY(32px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+  .anim .reveal.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 900px) {
+    .crit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ifo, .ifo2 { grid-template-columns: minmax(0, 1fr); }
+    .ifo2 .link { margin: -16px auto; transform: rotate(90deg); }
+    .ifo .arrow { transform: rotate(90deg); padding-block: .2rem; }
+    .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .score-scale { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .two, .states { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .nav ul { display: none; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts > div:nth-child(2) { border-right: 0; }
+    .facts > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .obj, .principles { grid-template-columns: minmax(0, 1fr); }
+    .steps summary { grid-template-columns: 2.6rem minmax(0, 1fr) auto; }
+    .steps .detail { grid-template-columns: minmax(0, 1fr); }
+    .steps .detail div { grid-column: 1; }
+  }
+  /* Starbucks page: full slides shown whole, on the slides' own light grey */
+  .fig { margin: 0; display: grid; gap: .7rem; }
+  .fig img { display: block; width: 100%; height: auto; border-radius: 18px; background: #f2f2f2; box-shadow: 0 0 0 1px var(--line); transition: transform .8s var(--ease), box-shadow .5s; }
+  .fig:hover img { transform: scale(1.01); box-shadow: 0 30px 50px -34px rgba(22,21,27,.35), 0 0 0 1px var(--line); }
+  .fig figcaption { font-family: var(--mono); font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); }
+  .fig.narrow { max-width: 640px; margin-inline: auto; width: 100%; }
+  .figs-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .cover.sb { aspect-ratio: 1920 / 1104; background: #0b4a3a; width: min(100%, calc((100vh - 132px) * 1920 / 1104)); }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips span { padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--line); font-size: .95rem; background: #fff; }
+  .chips.soft span { background: var(--tile); border-color: transparent; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .trio div { border: 1px solid var(--line); border-radius: 20px; padding: 1.3rem; display: grid; gap: .6rem; align-content: start; transition: transform .4s var(--ease); }
+  .trio div:hover { transform: translateY(-4px); }
+  .trio h3 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.035em; color: var(--grey); }
+  .trio ul { margin: 0; padding-left: 1.1rem; color: #3f3d48; display: grid; gap: .35rem; }
+  @media (max-width: 900px) { .figs-2, .trio { grid-template-columns: minmax(0, 1fr); } }
+  /* SAHA: a business case study, rebuilt natively. Warm peach joins the site's pink/lavender/sky. */
+  :root { --peach: #ffd9b0; --peach-soft: #fff1e2; }
+  .crop { position: relative; overflow: hidden; border-radius: 22px; background: #2b2b2b; }
+  /* The photos are the right third of 16:9 slides: widen the image to 300% so only that third shows */
+  .crop img { position: absolute; top: 0; right: 0; height: 100%; width: 300%; max-width: none; object-fit: cover; object-position: 100% 50%; }
+  .s-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 14px; min-height: min(78vh, 760px); }
+  .s-hero .lead { border-radius: 26px; padding: clamp(1.6rem, 4vw, 3.2rem); display: grid; align-content: space-between; gap: 2rem; background: linear-gradient(160deg, var(--peach-soft), #fff 55%, var(--lav-soft)); border: 1px solid var(--line); }
+  .s-hero h1 { margin: 0; font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: .95; letter-spacing: -.055em; font-weight: 800; text-wrap: balance; }
+  .s-hero h1 .g { background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), #6aa8f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .s-hero .crop { min-height: 360px; }
+  .soon { display: inline-flex; align-items: center; gap: .6rem; padding: .55rem 1rem .55rem .7rem; border-radius: 999px; background: var(--ink); color: #fff; font-size: .9rem; width: fit-content; }
+  .soon i { width: 9px; height: 9px; border-radius: 50%; background: #7fe39a; box-shadow: 0 0 0 4px rgba(127,227,154,.25); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(127,227,154,0); } }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tags span { font-family: var(--mono); font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; padding: .35rem .65rem; border-radius: 999px; background: rgba(255,255,255,.75); border: 1px solid var(--line); }
+
+  .ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--peach-soft); flex: none; }
+  .ico svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .cards { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 20px; padding: 1.3rem; display: grid; gap: .7rem; align-content: start; background: #fff; transition: transform .4s var(--ease), box-shadow .4s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -28px rgba(22,21,27,.25); }
+  .card h3 { margin: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: -.03em; }
+  .card p { margin: 0; color: var(--grey); font-size: .95rem; }
+  .card .num { font-family: var(--mono); font-size: .7rem; color: var(--lav-deep); letter-spacing: .07em; }
+
+  .stat { font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+  .stat-card { border-radius: 22px; padding: 1.5rem; display: grid; gap: .6rem; align-content: start; }
+  .peach { background: var(--peach-soft); } .lav { background: var(--lav-soft); } .sky { background: var(--sky-soft); } .pinkbg { background: var(--pink-soft); }
+  .src { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
+
+  .flip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .flip .card { padding: 1.6rem; }
+  .flip .card .big { margin: 0; font-size: clamp(1.4rem, 2.6vw, 2rem); letter-spacing: -.035em; line-height: 1.1; font-weight: 500; }
+  .flip .no .big { color: var(--grey); text-decoration: line-through; text-decoration-color: var(--pink-deep); text-decoration-thickness: 2px; }
+  .flip .arrow { display: grid; place-items: center; font-size: 1.6rem; color: var(--lav-deep); }
+
+  .jtbd { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.4; letter-spacing: -.02em; max-width: 46ch; }
+  .jtbd b { font-family: var(--mono); font-size: .62em; letter-spacing: .08em; color: var(--lav-deep); font-weight: 500; vertical-align: .15em; }
+  .scale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .scale > div { border-radius: 20px; padding: 1.3rem; display: grid; gap: .8rem; }
+  .scale ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .scale li { display: flex; gap: .6rem; align-items: center; }
+  .scale li::before { content: "✕"; font-size: .8rem; color: var(--pink-deep); }
+  .scale .yes li::before { content: "✓"; color: #2f9e62; }
+
+  .steps5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: s; position: relative; }
+  .steps5::before { content: ""; position: absolute; left: 6%; right: 6%; top: 34px; height: 2px; background: linear-gradient(90deg, var(--pink), var(--lav), var(--sky)); }
+  .steps5 div { position: relative; display: grid; gap: .5rem; justify-items: start; }
+  .steps5 .shape { width: 68px; height: 68px; display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; background: var(--peach); transition: transform .5s var(--ease); }
+  .steps5 div:hover .shape { transform: rotate(-12deg) scale(1.08); }
+  .tri { clip-path: polygon(50% 4%, 96% 92%, 4% 92%); padding-top: 14px; }
+  .sq { border-radius: 10px; }
+  .pent { clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+  .hex { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+  .hept { clip-path: polygon(50% 0, 90% 19%, 100% 62%, 72% 100%, 28% 100%, 0 62%, 10% 19%); }
+  .steps5 h3 { margin: .3rem 0 0; font-size: 1.1rem; font-weight: 600; letter-spacing: -.02em; }
+  .steps5 p { margin: 0; font-size: .9rem; color: var(--grey); }
+
+  .chat { border-radius: 22px; padding: 1.2rem; display: grid; gap: .6rem; align-content: start; }
+  .bubble { max-width: 90%; padding: .7rem .95rem; border-radius: 16px 16px 16px 4px; background: #fff; font-size: .95rem; box-shadow: 0 1px 0 var(--line); }
+  .bubble.me { justify-self: end; border-radius: 16px 16px 4px 16px; background: var(--ink); color: #fff; }
+  .bubble.ai { background: linear-gradient(120deg, var(--lav-soft), var(--sky-soft)); }
+  .bubble small { display: block; font-family: var(--mono); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); margin-bottom: .2rem; }
+  .bubble.me small { color: #b9b7c4; }
+  .poll { display: grid; gap: .35rem; margin-top: .5rem; }
+  .poll span { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem .6rem; border-radius: 10px; background: rgba(255,255,255,.75); font-size: .85rem; }
+
+  .eco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .eco .core { grid-column: 2; grid-row: 2; background: linear-gradient(150deg, var(--lav-soft), var(--sky-soft)); border-color: transparent; }
+  .eco .card small { font-family: var(--mono); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; color: var(--lav-deep); }
+
+  .comp td:nth-child(n+2):not(:last-child) { text-align: center; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+  .d-y { background: #3fbf72; } .d-m { background: #f2c14e; } .d-n { background: #ef6f6f; }
+  .comp tr:last-child td { border-bottom: 0; }
+  .comp .saha td { background: linear-gradient(90deg, var(--pink-soft), var(--lav-soft)); font-weight: 500; }
+
+  .moscow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .moscow > div { border-radius: 20px; padding: 1.2rem; display: grid; gap: .7rem; align-content: start; }
+  .moscow h3 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+  .moscow ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .92rem; color: #3f3d48; }
+  .moscow .wont { background: var(--tile); }
+
+  .stairs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; }
+  .stairs div { border-radius: 18px 18px 6px 6px; padding: 1.1rem; display: grid; gap: .5rem; align-content: start; background: var(--peach-soft); }
+  .stairs div:nth-child(1) { min-height: 150px; } .stairs div:nth-child(2) { min-height: 200px; background: var(--pink-soft); } .stairs div:nth-child(3) { min-height: 250px; background: var(--lav-soft); } .stairs div:nth-child(4) { min-height: 300px; background: var(--sky-soft); }
+  .stairs b { font-size: 1.05rem; font-weight: 600; }
+  .stairs span { font-family: var(--mono); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
+
+  .diamond { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .diamond span { padding: .55rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+  .diamond em { font-style: normal; color: var(--grey); }
+
+  .launch { border-radius: 28px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); min-height: 360px; background: var(--ink); color: #fff; }
+  .launch .txt { padding: clamp(1.6rem, 4vw, 3rem); display: grid; align-content: center; gap: 1.2rem; }
+  .launch h2 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: .98; letter-spacing: -.05em; font-weight: 800; }
+  .launch p { margin: 0; color: #c9c7d2; max-width: 40ch; }
+  .launch .crop { border-radius: 0; min-height: 280px; }
+
+  @media (max-width: 900px) {
+    .s-hero, .launch, .flip, .scale { grid-template-columns: minmax(0, 1fr); }
+    .flip .arrow { transform: rotate(90deg); }
+    .cards, .moscow, .stairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps5 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; }
+    .steps5::before { display: none; }
+    .eco { grid-template-columns: minmax(0, 1fr); }
+    .eco .core { grid-column: auto; grid-row: auto; }
+  }
+  @media (max-width: 560px) { .cards, .moscow, .stairs { grid-template-columns: minmax(0, 1fr); } .stairs div { min-height: 0 !important; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500;1,700&family=Tiro+Devanagari+Hindi&display=swap">
+<style>
+:root { --maroon:#5a0b10; --rust:#a63a22; --gold:#c9a46a; --gold-soft:#efe0bf; --ivory:#ffffff; --paper:#f4ead6; --saffron:#f2a33a; }
+body { background: var(--ivory); }
+.serif { font-family: 'Alegreya', Georgia, serif; }
+.dev { font-family: 'Tiro Devanagari Hindi', serif; }
+.a-h2 { font-family: 'Alegreya', Georgia, serif; font-style: italic; font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; color: var(--maroon); letter-spacing: -.01em; }
+.a-h2 .dim { color: var(--rust); opacity: .75; }
+.sec-head .mono { color: var(--rust); }
+mark.hl { background-image: linear-gradient(transparent 58%, #f6d7a6 58%); }
+mark.hl.b { background-image: linear-gradient(transparent 58%, #f3c3b4 58%); }
+
+/* crop-from-slide image */
+.cut { width: 100%; background-repeat: no-repeat; background-color: var(--paper); border-radius: 14px; }
+.cut.round { border-radius: 50%; }
+.cut.flat { border-radius: 0; background-color: transparent; }
+
+/* signature corner-knob frame from the deck */
+.knob { position: relative; padding: 18px; }
+.knob::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid var(--gold); pointer-events: none; }
+.knob::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' rx='4' fill='%23ffffff' stroke='%23c9a46a' stroke-width='1.5'/%3E%3C/svg%3E") left top / 16px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' rx='4' fill='%23ffffff' stroke='%23c9a46a' stroke-width='1.5'/%3E%3C/svg%3E") right top / 16px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' rx='4' fill='%23ffffff' stroke='%23c9a46a' stroke-width='1.5'/%3E%3C/svg%3E") left bottom / 16px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' rx='4' fill='%23ffffff' stroke='%23c9a46a' stroke-width='1.5'/%3E%3C/svg%3E") right bottom / 16px no-repeat; }
+.knob .cut { border-radius: 8px; }
+.knob.txt { padding: 2rem 1.8rem; text-align: center; }
+.knob.txt h3 { font-family: 'Alegreya', serif; font-weight: 700; font-size: 1.2rem; color: var(--maroon); margin-bottom: .5rem; }
+.knob.txt p { color: #5b4a3f; font-size: .95rem; line-height: 1.55; }
+
+/* hero */
+.curtains { position: relative; width: 100%; height: min(88vh, 820px); min-height: 420px; background: #1a0607; overflow: hidden; border-radius: 28px; }
+.curtains img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; visibility: hidden; }
+.curtains img.on, .curtains .f0 { visibility: visible; }
+.curtains .ctag { opacity: 0; }
+.curtains .ctag.on { opacity: 1; transition: opacity .6s ease; }
+.curtains h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.curtains.open .hint { opacity: 0; }
+
+/* dish ticker */
+.ticker { overflow: hidden; border-block: 1px solid #e8dcc4; padding: 1rem 0; margin-top: 1.4rem; }
+.ticker .row { display: flex; gap: 2.4rem; width: max-content; animation: tick 40s linear infinite; }
+.ticker span { font-family: 'Alegreya', serif; font-style: italic; font-size: 1.35rem; color: var(--maroon); white-space: nowrap; }
+.ticker span b { font-family: 'Tiro Devanagari Hindi', serif; font-style: normal; font-weight: 400; color: var(--rust); margin-right: .5rem; }
+.ticker span::after { content: "✦"; margin-left: 2.4rem; color: var(--gold); font-style: normal; font-size: .9rem; }
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* layouts */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.two.wide-l { grid-template-columns: 1.25fr 1fr; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.cap { font-size: .92rem; color: #5b4a3f; line-height: 1.55; margin-top: .9rem; }
+.cap b { display: block; font-family: 'Alegreya', serif; font-size: 1.15rem; color: var(--maroon); margin-bottom: .2rem; }
+.quote, .frame p.quote { background: var(--maroon); color: #f6e7cb; border-radius: 80px 18px 18px 80px; padding: 2rem 2.4rem 2rem 3rem; font-family: 'Alegreya', serif; font-style: italic; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.35; }
+.quote::before { content: "“"; display: block; font-size: 3rem; line-height: .6; color: var(--gold); }
+
+/* railway timeline */
+.rail { position: relative; padding-left: 3.2rem; display: grid; gap: clamp(3rem, 7vw, 5.5rem); }
+.rail::before { content: ""; position: absolute; left: 1.1rem; top: .4rem; bottom: 0; width: 14px; background:
+  linear-gradient(90deg, #8a6a4a 0 2px, transparent 2px 12px, #8a6a4a 12px 14px),
+  repeating-linear-gradient(180deg, transparent 0 8px, #c9b08a 8px 11px); }
+.stop { position: relative; }
+.stop > .pin { position: absolute; left: -3.2rem; top: 0; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ivory); border: 2px solid var(--maroon); display: grid; place-items: center; }
+.stop > .pin::after { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--rust); }
+.stop .when { display: none; }
+.stop h3 { font-family: 'Alegreya', serif; font-style: italic; font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.1rem); color: var(--maroon); margin: .5rem 0 .8rem; line-height: 1.1; }
+.stop h3 .yr { color: var(--rust); } .stop h3 .yr::after { content: ": "; }
+.stop > p { max-width: 62ch; color: #4a3d35; line-height: 1.65; margin-bottom: 1.6rem; }
+.chai4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin-top: 1rem; }
+.chai4 p { font-size: .86rem; color: #5b4a3f; line-height: 1.5; }
+.chai4 p b { display: block; color: var(--maroon); font-family: 'Alegreya', serif; font-size: 1.02rem; }
+.pathab { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.2rem; }
+.pathab div { background: #fff; border: 1px solid #ecdfc6; border-radius: 16px; padding: 1.3rem 1.4rem; }
+.pathab span { font: 600 .7rem/1 'Geist Mono', monospace; letter-spacing: .1em; color: var(--rust); }
+.pathab b { display: block; font-family: 'Alegreya', serif; font-size: 1.25rem; color: var(--maroon); margin: .4rem 0; }
+.pathab p { font-size: .92rem; color: #5b4a3f; line-height: 1.5; }
+.stamp { display: inline-block; font: 800 clamp(1.4rem, 3vw, 2.2rem)/1 'Geist', sans-serif; letter-spacing: .02em; color: #b3261e; border: 4px solid #b3261e; border-radius: 10px; padding: .6rem 1.1rem; transform: rotate(-4deg); opacity: .85; margin-top: 1.4rem; }
+.vend { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+.vend .stack { display: grid; gap: 1rem; }
+.vend .knob.txt { text-align: left; padding: 1.5rem 1.6rem; }
+.missing { margin-top: 1.6rem; background: linear-gradient(110deg, #f6d7a6, #f3c3b4); color: var(--maroon); border-radius: 20px; padding: 1.6rem 1.8rem; font-family: 'Alegreya', serif; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.35; }
+.missing em { font-weight: 700; }
+
+/* intro ticket */
+.ticket-sec { text-align: center; }
+.ticket-sec .cut { max-width: 760px; margin: 1.6rem auto 0; background-color: transparent; }
+.meaning { display: inline-grid; grid-template-columns: auto auto; gap: .2rem 1.2rem; align-items: baseline; text-align: left; margin-top: 2rem; }
+.meaning .dev { font-size: 3rem; color: var(--maroon); grid-row: span 2; line-height: 1; }
+.meaning i { font-family: 'Alegreya', serif; color: var(--rust); }
+.meaning span { color: #4a3d35; max-width: 46ch; }
+
+/* compass chips */
+.logos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1rem; }
+.logos .lg { border-radius: 22px; display: grid; place-items: center; padding: clamp(1.5rem, 4vw, 3rem); min-height: 300px; }
+.logos .lg .cut { max-width: 360px; }
+.logos .light { background: #f5ead6; }
+.logos .dark { background: #570a0e; }
+@media (max-width: 860px) { .logos { grid-template-columns: 1fr; } }
+.compass { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin-top: 1.6rem; }
+.compass div { background: #fff; border: 1px solid #ecdfc6; border-radius: 16px; padding: 1.1rem 1.2rem; transition: transform .3s, border-color .3s; }
+.compass div:hover { transform: translateY(-3px); border-color: var(--gold); }
+.compass b { display: block; font-family: 'Alegreya', serif; font-size: 1.12rem; color: var(--maroon); }
+.compass p { font-size: .88rem; color: #5b4a3f; margin-top: .25rem; }
+
+/* departure board */
+.board { background: #2a0507; border-radius: 18px; padding: 1.4rem; box-shadow: inset 0 0 0 1px #4a1216; }
+.board .bh { display: grid; grid-template-columns: 1fr 1.6fr; font: 600 .68rem/1 'Geist Mono', monospace; letter-spacing: .12em; color: var(--gold); opacity: .7; padding: 0 .4rem .8rem; border-bottom: 1px dashed #5a2a2a; }
+.board .r { display: grid; grid-template-columns: 1fr 1.6fr; padding: .85rem .4rem; border-bottom: 1px dashed #4a1a1a; font: 500 .95rem/1.3 'Geist Mono', monospace; color: #f6d48a; }
+.board .r:last-child { border-bottom: 0; }
+.board .r span:first-child { color: #fff2d6; letter-spacing: .06em; text-transform: uppercase; }
+.board .r.flip span { animation: flap .5s steps(3) both; }
+
+/* phones */
+.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; align-items: start; }
+.phones .cut { background-color: transparent; }
+.feat { margin-top: 1rem; display: grid; gap: .6rem; }
+.feat div { border-left: 2px solid var(--gold); padding-left: .9rem; }
+.feat b { font-family: 'Alegreya', serif; color: var(--maroon); font-size: 1.05rem; }
+.feat p { font-size: .88rem; color: #5b4a3f; }
+
+/* blueprint */
+.bp { overflow-x: auto; margin-top: 1.4rem; }
+.bp table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 8px; }
+.bp th { font-family: 'Alegreya', serif; font-weight: 700; color: #fbeedd; padding: .9rem; border-radius: 10px; text-align: left; }
+.bp th:nth-child(1) { background: #6b0f1a; } .bp th:nth-child(2) { background: #6e2a1e; } .bp th:nth-child(3) { background: #55301f; } .bp th:nth-child(4) { background: #8a3a22; }
+.bp td { background: #fff; border: 1px solid #efe2c8; border-radius: 10px; padding: .9rem 1rem; font-size: .88rem; color: #4a3d35; vertical-align: top; line-height: 1.5; }
+.bp td:first-child { font-family: 'Alegreya', serif; font-size: 1.05rem; color: var(--maroon); background: var(--paper); }
+.bp tr:nth-child(even) td:not(:first-child) { background: #fdf3e2; }
+
+/* closing */
+.closer { position: relative; border-radius: 28px; overflow: hidden; min-height: 460px; display: grid; align-items: center; }
+.closer .bg { position: absolute; inset: 0; background: url('aahar/s83.webp') 0% 50% / cover no-repeat; }
+.closer .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 30%, rgba(60,8,10,.85) 62%); }
+.closer .txt { position: relative; margin-left: auto; max-width: 480px; padding: 2.5rem; color: #f6e7cb; }
+.closer h2 { font-family: 'Alegreya', serif; font-style: italic; font-size: clamp(1.8rem, 3vw, 2.6rem); color: #fff; line-height: 1.1; margin-bottom: 1rem; }
+.closer .txt p { color: #f6e7cb; line-height: 1.6; margin-bottom: 1rem; }
+.closer .btn-ghost { color: #fff; border-color: rgba(255,255,255,.4); }
+
+@media (max-width: 860px) {
+  .two, .two.wide-l, .vend, .pathab { grid-template-columns: 1fr; }
+  .three, .phones { grid-template-columns: 1fr; }
+  .chai4, .compass { grid-template-columns: 1fr 1fr; }
+  .quote { border-radius: 18px; }
+  .closer .bg::after { background: linear-gradient(180deg, transparent 20%, rgba(60,8,10,.9) 55%); }
+  .closer { align-items: end; }
+}
+  /* no eyebrows, no pills */
+  section .mono:not(.facts .mono) { font-family: inherit; font-size: .98rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; }
+  .chips { gap: .3rem 0 !important; }
+  .chips span { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 1rem; }
+  .chips span:not(:last-child)::after { content: "·"; margin: 0 .7rem; color: var(--grey); }
+  .soon { background: none !important; color: inherit !important; padding: 0 !important; border-radius: 0 !important; font-weight: 600; }
+  .tag { background: none !important; padding: 0 !important; border-radius: 0 !important; font-family: inherit; font-size: .9rem; font-weight: 600; letter-spacing: 0; text-transform: capitalize; }  /* Problem → solution → outcome spine (one numbered problem list carried through the whole case study) */
+  .pso { --acc: #a63a22; --acc-s: #fbeee4; }
+  .pb-lead { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.95rem); line-height: 1.28; letter-spacing: -.025em; font-weight: 500; max-width: 46ch; text-wrap: pretty; }
+  .pb-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; max-width: 900px; }
+  .pb-meta div { border-left: 2px solid var(--acc); padding-left: 1rem; }
+  .pb-meta b { display: block; font-size: 1rem; margin-bottom: .25rem; }
+  .pb-meta p { margin: 0; color: var(--grey, #6f6d78); }
+  .pb-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .pb-list article { background: var(--tile, #f7f5f8); border-radius: 18px; padding: 1.3rem 1.3rem 1.4rem; display: grid; gap: .45rem; align-content: start; }
+  .pb-list .n { font-size: 2rem; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--acc); }
+  .pb-list h3 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+  .pb-list p { margin: 0; color: var(--grey, #6f6d78); font-size: .95rem; }
+  .map { display: grid; gap: 10px; }
+  .map-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.25fr); align-items: stretch; gap: 0; }
+  .map-row > div { border-radius: 18px; padding: 1.1rem 1.25rem; display: grid; gap: .3rem; align-content: center; }
+  .map-row .p { background: var(--tile, #f7f5f8); }
+  .map-row .s { background: var(--acc-s); }
+  .map-row .p b, .map-row .s b { font-size: 1rem; letter-spacing: -.015em; }
+  .map-row .p b span, .map-row .s b span { color: var(--acc); margin-right: .35rem; }
+  .map-row p { margin: 0; color: var(--grey, #6f6d78); font-size: .93rem; }
+  .map-row a { font-size: .88rem; color: var(--ink, #16151b); text-decoration: none; border-bottom: 1.5px solid var(--acc); width: max-content; margin-top: .2rem; }
+  .map-row .arr { display: grid; place-items: center; color: var(--acc); font-size: 1.3rem; }
+  .oc { display: grid; gap: 10px; }
+  .oc-row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+  .oc-row > div { border-radius: 18px; padding: 1.1rem 1.25rem; background: var(--tile, #f7f5f8); display: grid; gap: .3rem; align-content: start; }
+  .oc-row > div:nth-child(2) { background: var(--acc-s); }
+  .oc-row b { font-size: 1rem; letter-spacing: -.015em; }
+  .oc-row b span { color: var(--acc); margin-right: .35rem; }
+  .oc-row p { margin: 0; color: var(--grey, #6f6d78); font-size: .93rem; }
+  .oc-head { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; padding-inline: 1.25rem; font-weight: 600; font-size: .9rem; color: var(--grey, #6f6d78); }
+  .oc-note { margin: 0; color: var(--grey, #6f6d78); font-size: .92rem; max-width: 70ch; }
+  @media (max-width: 760px) { .pb-meta, .oc-row, .oc-head { grid-template-columns: 1fr; } .oc-head { display: none; } .map-row { grid-template-columns: 1fr; } .map-row .arr { transform: rotate(90deg); padding-block: .2rem; } }</style>
+</head>
+<body>
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual"; if (!location.hash) { const top0 = () => scrollTo({ top: 0, left: 0, behavior: "instant" }); top0(); addEventListener("DOMContentLoaded", top0); addEventListener("load", top0); addEventListener("pageshow", top0); }</script>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="nav-wrap">
+  <nav class="nav" id="nav" aria-label="Primary">
+    <a class="logo" href="./" data-home>anshika<b>.</b></a>
+    <ul>
+      <li><a href="#history">History</a></li>
+      <li><a href="#brand">Brand</a></li>
+      <li><a href="#service">Service</a></li>
+    </ul>
+    <a class="btn btn-cta" href="./#contact" data-home="#contact">Say hi</a>
+  </nav>
+</div>
+
+<main>
+  <div class="hero">
+    <header class="curtains" id="curtains" aria-labelledby="cs-title">
+      <h1 id="cs-title">Aahaar. Because every station has a story, and every story has a flavour.</h1>
+      <img class="f0" alt="" src="aahar/curtain-0.webp">
+      <img class="f" alt="" src="aahar/curtain-1.webp"><img class="f" alt="" src="aahar/curtain-2.webp"><img class="f" alt="" src="aahar/curtain-3.webp"><img class="f" alt="" src="aahar/curtain-4.webp">
+      <img class="ctag" alt="" src="aahar/curtain-tag.webp">
+      
+    </header>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div class="row">
+    <span><b>चाय</b>Garam chai</span><span><b>वड़ा पाव</b>Vada pav</span><span><b>चिक्की</b>Lonavala chikki</span><span><b>लिट्टी</b>Litti-chokha</span><span><b>इडली</b>Madurai idli</span><span><b>पूरी</b>Itarsi puri</span><span><b>पकोड़े</b>Mahabaleshwar pakoras</span><span><b>डोसा</b>Guntakal dosa</span>
+    <span><b>चाय</b>Garam chai</span><span><b>वड़ा पाव</b>Vada pav</span><span><b>चिक्की</b>Lonavala chikki</span><span><b>लिट्टी</b>Litti-chokha</span><span><b>इडली</b>Madurai idli</span><span><b>पूरी</b>Itarsi puri</span><span><b>पकोड़े</b>Mahabaleshwar pakoras</span><span><b>डोसा</b>Guntakal dosa</span>
+  </div></div>
+
+  <!-- Context -->
+  <!-- Problem statement -->
+  <div class="gutter">
+    <section class="frame pad sec rule pso" id="problem" aria-labelledby="problem-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="problem-h">The problem.</h2></div>
+      <p class="pb-lead reveal">Formal railway catering fixed real problems of hygiene and adulteration, but it erased what passengers loved: looking forward to each station's local food. The hawkers who carried that culture are being pushed out, and nothing has replaced them.</p>
+      <div class="pb-meta reveal"><div><b>Who it affects</b><p>Indian Railways passengers, and the informal station vendors whose livelihood depends on them.</p></div><div><b>Why it matters</b><p>Railway food is part of India's regional identity. Lose it, and IRCTC is left selling the same premix chai everywhere.</p></div></div>
+      <div class="pb-list reveal"><article><span class="n">1</span><h3>Food has lost its region</h3><p>Premix chai and packaged snacks taste the same on every route.</p></article><article><span class="n">2</span><h3>Informal food isn't trusted</h3><p>Hygiene, water quality and adulteration are why formalisation happened.</p></article><article><span class="n">3</span><h3>Hawkers are being sidelined</h3><p>The people who know each station's food and each train's layout are left out.</p></article><article><span class="n">4</span><h3>Passengers can't plan around local food</h3><p>There's no way to see or pre-order a station's specialty before you reach it.</p></article></div>
+    </section>
+  </div>
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="ctx-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="ctx-h">Food across the tracks.</h2></div>
+      <div class="two">
+        <div class="story reveal">
+          <p>Indian Railway catering grew up alongside Indian life. It was shaped <mark class="hl">far more by how people felt</mark> about journeys, food and each other than by any official policy.</p>
+          <p>Hawkers hopping on and off trains are a direct result of <mark class="hl b">how passengers chose to eat, share and remember</mark> their travels, driven by ease and convenience.</p>
+        </div>
+        <p class="quote reveal">Railway food is not just consumed. It is anticipated, negotiated, and remembered.</p>
+      </div>
+      <div class="knob reveal" style="margin-top:2.4rem"><div class="cut" data-src="aahar/s68.webp" data-crop=".045 .45 .56 .84" role="img" aria-label="Illustration: a hawker sells chai through a train window to smiling passengers"></div></div>
+    </section>
+  </div>
+
+  <!-- History rail -->
+  <div class="gutter" id="history">
+    <section class="frame pad sec rule" aria-labelledby="hi-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="hi-h">How India learnt to eat <span class="dim">on the move.</span></h2></div>
+      <div class="rail">
+        <div class="stop reveal">
+          <span class="pin"></span><h3><span class="yr">British India</span>Food was a privilege, not a service.</h3>
+          <p>No food was served onboard. Passengers ate at platform refreshment rooms, orders were telegraphed from the previous station, and halts were timed around meals.</p>
+          <div class="three">
+            <div><div class="cut flat" data-src="aahar/card-system.png" data-crop="0 0 1 1" role="img" aria-label="Telegraph machine illustration"></div><p class="cap"><b>The system</b>Orders taken before the train reached the station.</p></div>
+            <div><div class="cut flat" data-src="aahar/card-segregation.png" data-crop="0 0 1 1" role="img" aria-label="Floor plan of segregated dining halls"></div><p class="cap"><b>Segregation</b>Hindu, Muslim and British passengers dined in separate halls.</p></div>
+            <div><div class="cut flat" data-src="aahar/card-exclusion.png" data-crop="0 0 1 1" role="img" aria-label="Two vintage tickets, elite and masses"></div><p class="cap"><b>Exclusion</b>Formal food was only for 1st and 2nd class, not the masses.</p></div>
+          </div>
+        </div>
+
+        <div class="stop reveal">
+          <span class="pin"></span><h3><span class="yr">Post-1929</span>The great tea democratisation.</h3>
+          <p>A colonial surplus became a national ritual, carried compartment to compartment.</p>
+          <div class="cut flat" data-src="aahar/chai.webp" data-crop="0 0 1 1" role="img" aria-label="Four panels: Assam tea leaves, the rail network, a chaiwala pouring, and Garam Chai"></div>
+          <div class="chai4">
+            <p><b>1 · The push</b>Plantation policy left a huge domestic tea surplus.</p>
+            <p><b>2 · The network</b>Railways became the distribution channel; kettles moved through coaches.</p>
+            <p><b>3 · The adaptation</b>Heavy milk, sugar and premixes, made for rapid pouring.</p>
+            <p><b>4 · The output</b>“Garam chai” became the soundtrack of Indian rail, even as stalls kept segregated counters.</p>
+          </div>
+        </div>
+
+        <div class="stop reveal">
+          <span class="pin"></span><h3>Shaped by movement, not menus.</h3>
+          <p>Base kitchens along the early lines around Bombay, Calcutta and Madras fed passing trains. Migrant cooks brought native dishes to new regions, and <mark class="hl">food began to change every few hundred kilometres</mark>.</p>
+          <div class="two wide-l">
+            <div class="cut flat" data-src="aahar/map.webp" data-crop="0 0 1 1" role="img" aria-label="Illustrated map of India with station dishes: Gujarat hot puris, Lonavala chikki, Madurai idli, Bihar litti-chokha, Malda fish curry"></div>
+            <div class="cut flat" style="max-width:340px;margin-inline:auto" data-src="aahar/signboard.png" data-crop="0 0 1 1" role="img" aria-label="Wooden signboard: shaped by movement, not menus"></div>
+          </div>
+        </div>
+
+        <div class="stop reveal">
+          <span class="pin"></span><h3><span class="yr">1955 – 56</span>The departmental failure.</h3>
+          <p>Departmental catering launched on a “no profit, no loss” basis, proved too costly, and in 1968 loss-making units went to contractors. The tracks split.</p>
+          <div class="cut flat" data-src="aahar/tracks.webp" data-crop="0 0 1 1" role="img" aria-label="Railway tracks splitting into a formal path and an explosion of informal tracks"></div>
+          <div class="pathab">
+            <div><b>Path A · Formal contractors</b><p>Loss-making services handed to private contractors to cut government costs.</p></div>
+            <div><b>Path B · Informal explosion</b><p>The void left by official counters floods platforms with independent vendors.</p></div>
+          </div>
+        </div>
+
+        <div class="stop reveal">
+          <span class="pin"></span><h3>Why informal vendors won the platform.</h3>
+          <div class="vend">
+            <div class="stack">
+              <div class="knob txt"><h3>Demographics</h3><p>Mostly men aged 25–45, many rural–urban migrants, working as entrepreneurs.</p></div>
+              <div class="knob txt"><h3>Flexible inventory</h3><p>Cooked food, snacks, water, essentials and highly specific regional specialties.</p></div>
+              <div class="knob txt"><h3>Superpower</h3><p>Hyper-adaptability to demand, season and every passenger's need.</p></div>
+            </div>
+            <div>
+              <div class="cut flat" style="max-width:420px;margin-inline:auto" data-src="aahar/vendor.webp" data-crop="0 0 1 1" role="img" aria-label="Illustration of a many-armed vendor carrying chai, pakoras, water and newspapers"></div>
+              <p class="cap">They are part of the social fabric: stations feel like hubs, not transit points. Formal services fall short on <mark class="hl">quality, hygiene, price and availability</mark>; hawkers fill the gaps.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop reveal">
+          <span class="pin"></span><h3><span class="yr">1999 onwards</span>Formalised, sanitised, and missing something.</h3>
+          <div class="two">
+            <div class="cut flat" data-src="aahar/collage.png" data-crop="0 0 1 1" role="img" aria-label="Collage: gavel, regulations document and scales of justice"></div>
+            <div class="story">
+              <p>IRCTC was set up in 1999 to run catering and ticketing; the 2005 policy moved operations to it to <mark class="hl">professionalise and cut losses</mark>.</p>
+              <p>Today on a Vande Bharat: premix chai, packaged snacks, idli that isn't quite soft. Everything is hygienic and efficient.</p>
+            </div>
+          </div>
+          <p class="missing">What's missing is the <em>nostalgia</em>: the anticipation of what you might eat, and the happy accident of discovering a great local dish.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Problem to solution -->
+  <div class="gutter">
+    <section class="frame pad sec rule pso" aria-labelledby="map-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="map-h">Every part of Aahaar answers one problem.</h2></div>
+      <div class="map reveal"><div class="map-row"><div class="p"><b><span>1</span>Food has lost its region</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>Station-specific menus under one brand</b><p>Itarsi puri, Guntakal dosa, Bihar litti-chokha: each station serves what it's known for.</p><a href="#ec-h">See how it works ↓</a></div></div><div class="map-row"><div class="p"><b><span>2</span>Informal food isn't trusted</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>Hygienic base kitchens and sealed, travel-ready packs</b><p>Food is cooked to national standards and sealed in leak-proof regional packaging.</p><a href="#pk-h">See how it works ↓</a></div></div><div class="map-row"><div class="p"><b><span>3</span>Hawkers are being sidelined</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>Hawkers become official delivery partners</b><p>Their knowledge of trains and stations becomes the last mile, with better status and hygiene.</p><a href="#ec-h">See how it works ↓</a></div></div><div class="map-row"><div class="p"><b><span>4</span>Passengers can't plan around local food</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>PNR-linked app with upcoming specialties</b><p>The app reads your route and shows what's coming up, with seat delivery and live tracking.</p><a href="#dg-h">See how it works ↓</a></div></div></div>
+    </section>
+  </div>
+  <!-- Introducing -->
+  <div class="gutter" id="brand">
+    <section class="frame pad sec rule ticket-sec" aria-labelledby="in-h">
+      <div class="sec-head reveal" style="justify-items:center"><h2 class="a-h2" id="in-h">Aahaar. <span class="dim">Every station has a flavour.</span></h2></div>
+      <div class="cut reveal" data-src="aahar/s75.webp" data-crop=".188 .225 .812 .661" role="img" aria-label="Vintage railway ticket printed with the Aahaar logo"></div>
+      <div class="meaning reveal"><span class="dev">आहार</span><i>Sanskrit · nourishment, food</i><span>A national restaurant chain under IRCTC that turns station-specific food culture into a consistent, accessible and elevated experience.</span></div>
+    </section>
+  </div>
+
+  <!-- Brand identity -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="id-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="id-h">Hands that serve, <span class="dim">a lotus that nourishes.</span></h2></div>
+      <div class="logos reveal">
+        <div class="lg light"><div class="cut flat" data-src="aahar/logo-cream.png" data-crop=".25 .22 .75 .92" role="img" aria-label="Aahaar logo in maroon with the Gourmet Selection lockup"></div></div>
+        <div class="lg dark"><div class="cut flat" data-src="aahar/logo-maroon.png" data-crop=".36 .1 .85 .92" role="img" aria-label="Aahaar logo in gold on maroon"></div></div>
+      </div>
+      <div class="two" style="margin-top:2.6rem">
+        <div class="story reveal">
+          <h3 class="serif" style="color:var(--maroon);font-size:1.4rem;font-style:italic;margin-bottom:.6rem">Colours</h3>
+          <p>Every colour is a <mark class="hl">railway ticket</mark>: saffron for the energy of journeys, mustard for festive food, terracotta for the earth of each region, and a creamy beige as the calm, clean backdrop.</p>
+          <p>The wordmark pairs a Latin serif with a flowing <span class="dev" style="color:var(--maroon)">आहार</span>, so the brand reads in both scripts at a glance.</p>
+        </div>
+        <div class="cut flat reveal" data-src="aahar/colours.png" data-crop="0 0 1 1" role="img" aria-label="Colour palette as four tickets: saffron orange, mustard yellow, deep terracotta, creamy beige"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Compass -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="bc-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="bc-h">Six directions, <span class="dim">one table.</span></h2></div>
+      <div class="cut flat reveal" data-src="aahar/compass.webp" data-crop="0 0 1 1" role="img" aria-label="Brand compass with Aahaar at the centre"></div>
+      <div class="compass reveal">
+        <div><b>Authenticity</b><p>Preserving region-driven base kitchen diversity.</p></div>
+        <div><b>Cultural connection</b><p>The emotional joy of eating while travelling.</p></div>
+        <div><b>Nostalgia with modernity</b><p>Old platform rituals, made contemporary.</p></div>
+        <div><b>Regional pride</b><p>Elevating local food legends.</p></div>
+        <div><b>Accessibility</b><p>From budget snacks to premium regional thalis.</p></div>
+        <div><b>Hygiene &amp; consistency</b><p>Rigorous national standards.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Packaging -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="pk-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="pk-h">Designed to travel. <span class="dim">Built to delight.</span></h2></div>
+      <div class="cut reveal" data-src="aahar/s77.webp" data-crop="0 0 1 1" role="img" aria-label="Kraft meal box with railway map motif, opened to show a regional thali"></div>
+      <div class="cut flat reveal" style="margin-top:2rem" data-src="aahar/boxes.webp" data-crop="0 0 1 1" role="img" aria-label="Three Aahaar boxes with blue and maroon bands denoting regional zones"></div>
+      <div class="three reveal" style="margin-top:1.4rem">
+        <div class="knob txt"><h3>Travel-engineered</h3><p>Leak-proof, eco-friendly, built for moving trains.</p></div>
+        <div class="knob txt"><h3>The QR element</h3><p>Scan to read the local “Railway Food Legend” while you eat.</p></div>
+        <div class="knob txt"><h3>Regional colour</h3><p>Band colours mark each railway zone under one Aahaar brand.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Ecosystem + menu -->
+  <div class="gutter" id="service">
+    <section class="frame pad sec rule" aria-labelledby="ec-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="ec-h">The hawker becomes <span class="dim">the host.</span></h2></div>
+      <div class="two">
+        <div class="knob reveal"><div class="cut" data-src="aahar/s79.webp" data-crop=".101 .113 .351 .29" role="img" aria-label="Smiling vendor in an Aahaar uniform holding a meal box on a platform"></div></div>
+        <div class="reveal">
+          <div class="story"><p>Existing station vendors become <mark class="hl">official delivery agents</mark>, keeping their unmatched knowledge of train layouts while their status and hygiene standards go up.</p><p>Only the menu changes by station:</p></div>
+          <div class="board" role="table" aria-label="Station menu examples">
+            <div class="bh" role="row"><span role="columnheader">STATION</span><span role="columnheader">SIGNATURE</span></div>
+            <div class="r" role="row"><span role="cell">Itarsi</span><span role="cell">Puri, shrikhand &amp; farsan</span></div>
+            <div class="r" role="row"><span role="cell">Guntakal</span><span role="cell">Masala dosa, coconut chutney</span></div>
+            <div class="r" role="row"><span role="cell">Bihar</span><span role="cell">Litti-chokha thali</span></div>
+            <div class="r" role="row"><span role="cell">Kerala</span><span role="cell">Banana fritters, sadhya bites</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Dine-in -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="di-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="di-h">A restaurant <span class="dim">at the station.</span></h2></div>
+      <div class="cut reveal" data-src="aahar/s79.webp" data-crop="0 .449 .78 .648" role="img" aria-label="Aahaar restaurant interior with railway map murals and a station clock"></div>
+      <div class="two" style="margin-top:2rem">
+        <div class="story reveal">
+          <p>Built around station premises, not necessarily inside them.</p>
+          <p>In large, modern stations like <mark class="hl">CSMT Mumbai or Rani Kamalapati Bhopal</mark>, outlets sit in spacious, air-conditioned concourses. Elsewhere they sit just outside, easy to reach for alighting passengers, waiting travellers and locals.</p>
+        </div>
+        <div class="knob reveal"><div class="cut" data-src="aahar/s79.webp" data-crop=".628 .72 .935 .917" role="img" aria-label="Sepia sketch of the restaurant with live dosa counter and puri station"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Digital -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="dg-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="dg-h">Your journey, <span class="dim">served station by station.</span></h2></div>
+      <div class="phones">
+        <div class="reveal"><div class="cut" data-src="aahar/s80.webp" data-crop=".156 .087 .374 .351" role="img" aria-label="App screen: PNR validated, route with station dishes and pricing tiers"></div>
+          <div class="feat"><div><b>PNR integration</b><p>Validates schedule and stop duration automatically.</p></div><div><b>Pricing tiers</b><p>Value snack ₹100 · Signature plate ₹250 · Premium thali ₹450.</p></div></div></div>
+        <div class="reveal"><div class="cut" data-src="aahar/s80.webp" data-crop=".33 .4 .633 .633" role="img" aria-label="App screen: live tracking map with a heritage note on Guntakal dosa"></div>
+          <div class="feat"><div><b>Live seat tracking</b><p>Real-time updates as your vendor nears the coach.</p></div><div><b>Bite-sized stories</b><p>Regional context before the food arrives.</p></div></div></div>
+        <div class="reveal"><div class="cut" data-src="aahar/s80.webp" data-crop=".342 .702 .637 .935" role="img" aria-label="App screen: next stop Bihar, litti-chokha thali"></div>
+          <div class="feat"><div><b>Frictionless PNR sync</b><p>Enter a PNR, the journey fills in.</p></div><div><b>Dynamic menus</b><p>Surfaces specialties of upcoming stations.</p></div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Seat delivery -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="sd-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="sd-h">Kitchen, app, <span class="dim">local expert.</span></h2></div>
+      <div class="three">
+        <div class="reveal"><div class="knob"><div class="cut" data-src="aahar/s82.webp" data-crop=".107 .221 .32 .448" role="img" aria-label="Chef sealing a box in a modern kitchen"></div></div><p class="cap"><b>1 · The formal kitchen</b>A hygienic Aahaar base kitchen seals the leak-proof package.</p></div>
+        <div class="reveal"><div class="knob"><div class="cut" data-src="aahar/s82.webp" data-crop=".401 .221 .612 .448" role="img" aria-label="App screen tracking a vendor walking to the train"></div></div><p class="cap"><b>2 · The digital hand-off</b>The app tracks the delivery and connects passenger to vendor.</p></div>
+        <div class="reveal"><div class="knob"><div class="cut" data-src="aahar/s82.webp" data-crop=".69 .221 .904 .448" role="img" aria-label="Vendor handing a box through a train window"></div></div><p class="cap"><b>3 · The local expert</b>Recognised platform vendors deliver sealed boxes to seats.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Blueprint -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="bp-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="bp-h">Six stages, <span class="dim">front to back.</span></h2></div>
+      <div class="bp reveal"><table>
+        <thead><tr><th>Stage</th><th>User actions</th><th>Frontstage</th><th>Backstage</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Discovery</td><td>Notices the outlet, reads the menu, learns about regional food</td><td>Aahaar branding, regional menu display, food storytelling</td><td>Menu localised per station, regional dish mapping</td></tr>
+          <tr><td>2 · Decision</td><td>Browses, compares, picks dine-in, takeaway or pre-order</td><td>Visual menu with “local favourite” tags, staff suggestions</td><td>Demand prediction, inventory check</td></tr>
+          <tr><td>3 · Ordering</td><td>Orders at the counter or pre-orders from the previous station</td><td>Counter, kiosk or app; confirmation with time and station</td><td>Routed to kitchen or vendor, synced with train schedule</td></tr>
+          <tr><td>4 · Preparation</td><td>Waits on the train or at the station</td><td>Live updates, display boards</td><td>Aahaar kitchen or local vendor, quality checks, standard packaging</td></tr>
+          <tr><td>5 · Delivery</td><td>Pickup, dine-in or seat delivery</td><td>Branded packaging, staff interaction, regional dining space</td><td>Order tracking, staff coordination, timing alignment</td></tr>
+          <tr><td>6 · After</td><td>Eats, shares feedback, remembers</td><td>Feedback prompt, “try the next station's specialty”</td><td>Ratings and preference data, dish performance</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <!-- Outcome -->
+  <div class="gutter">
+    <section class="frame pad sec rule pso" id="outcome" aria-labelledby="oc-h">
+      <div class="sec-head reveal"><h2 class="a-h2" id="oc-h">Outcome: the same four problems, closed.</h2></div>
+      <p class="oc-note reveal">Aahaar is a brand and service concept, so these are its intended outcomes and the measures that would prove them.</p>
+      <div class="oc reveal"><div class="oc-head"><span>The problem</span><span>What changes</span><span>How we'll know</span></div><div class="oc-row"><div><b><span>1</span>Food has lost its region</b></div><div><b>Regional food is back on the platform</b><p>Every station sells its own specialty again.</p></div><div><p>Share of orders from station-specific dishes</p></div></div><div class="oc-row"><div><b><span>2</span>Informal food isn't trusted</b></div><div><b>Local food you can trust</b><p>Standard kitchens and sealed packs bring hygiene to regional food.</p></div><div><p>Hygiene complaints per 1,000 orders</p></div></div><div class="oc-row"><div><b><span>3</span>Hawkers are being sidelined</b></div><div><b>Vendors move into the system</b><p>Hawkers earn as recognised partners instead of competing with it.</p></div><div><p>Vendors onboarded and their monthly earnings</p></div></div><div class="oc-row"><div><b><span>4</span>Passengers can't plan around local food</b></div><div><b>Anticipation, by design</b><p>Passengers see and pre-order the next station's specialty.</p></div><div><p>Pre-orders placed through PNR</p></div></div></div>
+    </section>
+  </div>
+  <!-- Closing -->
+  <div class="gutter">
+    <section class="frame pad sec rule">
+      <div class="closer reveal">
+        <div class="bg" role="img" aria-label="A maroon train curving through misty green hills at sunrise"></div>
+        <div class="txt">
+          
+          <h2>Repositioning IRCTC as the guardian of India's culinary heritage.</h2>
+          <p>From a logistics and catering provider to the active curator of India's fading regional platform recipes.</p>
+          <div class="ctas" style="justify-content:flex-start">
+            <a class="btn btn-cta" href="./#contact" data-home="#contact">Let's talk <span class="arr">→</span></a>
+            <a class="btn btn-ghost" href="./#work" data-home="#work"><span class="back">←</span> All work</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="band gutter"><div class="frame pad"><p><span>Designed to express.</span><a href="#" id="toTop">Back to top ↑</a></p></div></div>
+</main>
+
+<script>
+(() => {
+  // stop-motion curtains open by themselves on every visit
+  const box = document.getElementById('curtains'), frames = box.querySelectorAll('.f'), tag = box.querySelector('.ctag'), STEP = 200;
+  const imgs = [...box.querySelectorAll('img')];
+  const play = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { frames[frames.length - 1].classList.add('on'); tag.classList.add('on'); return; }
+    frames.forEach((f, i) => setTimeout(() => f.classList.add('on'), 700 + i * STEP));
+    setTimeout(() => tag.classList.add('on'), 700 + frames.length * STEP + 150);
+  };
+  // wait for every frame so the stop-motion never stutters
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(play);
+  // replay when the page comes back from the back/forward cache
+  addEventListener('pageshow', e => { if (e.persisted) { frames.forEach(f => f.classList.remove('on')); tag.classList.remove('on'); play(); } });
+})();
+(() => {
+  document.querySelectorAll('.cut[data-src]').forEach(el => {
+    const [x0, y0, x1, y1] = el.dataset.crop.split(' ').map(Number), w = x1 - x0, h = y1 - y0;
+    const img = new Image();
+    img.onload = () => {
+      el.style.aspectRatio = `${w * img.naturalWidth} / ${h * img.naturalHeight}`;
+      el.style.backgroundImage = `url('${el.dataset.src}')`;
+      el.style.backgroundSize = `${100 / w}% ${100 / h}%`;
+      el.style.backgroundPosition = `${w < 1 ? x0 / (1 - w) * 100 : 0}% ${h < 1 ? y0 / (1 - h) * 100 : 0}%`;
+    };
+    img.src = el.dataset.src;
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-home]').forEach(a => { a.href = 'index.html' + (a.dataset.home || ''); });
+  document.getElementById('toTop').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0 }); });
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    document.documentElement.classList.add('anim');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08, rootMargin: '0px 0px -5% 0px' });
+    reveals.forEach(el => io.observe(el));
+  }
+  const progress = document.getElementById('progress'), nav = document.getElementById('nav');
+  let lastY = scrollY, ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    nav.classList.toggle('hide', y > lastY && y > 400);
+    lastY = y;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  document.querySelectorAll('.btn').forEach(b => {
+    const fill = document.createElement('span'); fill.className = 'fill'; fill.setAttribute('aria-hidden', 'true'); b.prepend(fill);
+    const place = (x, y) => {
+      const r = b.getBoundingClientRect(), cx = x - r.left, cy = y - r.top;
+      const d = 2 * Math.hypot(Math.max(cx, r.width - cx), Math.max(cy, r.height - cy)) + 2;
+      fill.style.left = cx + 'px'; fill.style.top = cy + 'px'; fill.style.width = fill.style.height = d + 'px';
+    };
+    b.addEventListener('pointerenter', e => { fill.style.transition = 'none'; place(e.clientX, e.clientY); fill.style.transform = 'translate(-50%, -50%) scale(0)'; void fill.offsetWidth; fill.style.transition = ''; fill.style.transform = 'translate(-50%, -50%) scale(1)'; });
+    b.addEventListener('pointerleave', () => { fill.style.transform = 'translate(-50%, -50%) scale(0)'; });
+  });
+})();
+</script>
+</body>
+</html>

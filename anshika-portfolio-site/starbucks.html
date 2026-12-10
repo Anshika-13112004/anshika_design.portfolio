@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Starbucks Experience Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+  /* Same system as the landing page: white page on a hairline-framed column, pink -> lavender -> sky accents,
+     bright sky-blue buttons; this page adds the halftone texture and tables for the interaction inventory. */
+  :root {
+    color-scheme: light;
+    --white: #ffffff; --ink: #16151b; --grey: #6f6d78; --line: #eeebf0; --tile: #f7f5f8;
+    --cta: #6cc3ff;
+    --pink: #ffc2d8; --pink-soft: #ffeaf2; --pink-deep: #ef7fa6;
+    --lav: #d8cbfd; --lav-soft: #f1ecff; --lav-deep: #a58cf0;
+    --sky: #bcd8ff; --sky-soft: #e8f1ff; --turq: #7fd6cb; --turq-soft: #e4f7f4;
+    --hatch: rgba(22,21,27,.055);
+    --sans: "Geist", "Segoe UI", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+    --serif: "Instrument Serif", Georgia, serif;
+    --col: 1180px;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--white); }
+  a { color: inherit; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--lav-deep); outline-offset: 3px; border-radius: 6px; }
+
+  .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .frame { max-width: var(--col); margin: 0 auto; position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .pad { padding-inline: clamp(16px, 4vw, 56px); }
+  .rule { border-top: 1px solid var(--line); }
+  .mono { font-family: var(--mono); font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); }
+  .h2 { font-size: clamp(2rem, 4.8vw, 3.4rem); line-height: 1.02; letter-spacing: -.04em; font-weight: 500; margin: 0; text-wrap: balance; }
+  .h2 .dim { color: var(--grey); }
+  .lede { color: var(--grey); max-width: 56ch; margin: 0; font-size: 1.05rem; }
+  .sec { padding-block: clamp(4rem, 9vw, 6.5rem); display: grid; gap: clamp(2rem, 4vw, 3rem); }
+  /* Section heads: eyebrow then heading, stacked in one column */
+  .sec-head { display: grid; gap: 1.1rem; max-width: 960px; }
+
+  /* Body copy in one vertical flow, with key phrases marked like a highlighter pen */
+  .story { display: grid; gap: 1.4rem; max-width: 760px; }
+  .story p { margin: 0; font-size: clamp(1.15rem, 1.9vw, 1.45rem); line-height: 1.5; letter-spacing: -.012em; color: #3f3d48; }
+  .story .pullquote { margin-top: .8rem; }
+  mark.hl { color: inherit; padding: 0 .1em; border-radius: .2em; background: linear-gradient(100deg, rgba(255,186,212,.9), rgba(214,200,253,.9)) no-repeat 0 90% / 0% 58%; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 1.1s var(--ease) .3s; }
+  mark.hl.b { background-image: linear-gradient(100deg, rgba(198,222,255,.95), rgba(214,200,253,.9)); }
+  .in mark.hl, html:not(.anim) mark.hl { background-size: 100% 58%; }
+
+  .progress { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), var(--cta)); z-index: 70; }
+
+  /* Buttons: same as the landing page, sky blue with a solid white ripple fill on hover */
+  .btn { position: relative; display: inline-flex; align-items: center; gap: .5rem; font: 500 .95rem var(--sans); padding: .85rem 1.3rem; border: 0; border-radius: 999px; text-decoration: none; cursor: pointer; color: var(--ink); overflow: hidden; isolation: isolate; transition: box-shadow .4s, transform .35s var(--ease); }
+  .btn-cta { background-color: var(--cta); box-shadow: 0 10px 26px -10px rgba(76,170,255,.75); }
+  .btn-cta:hover { box-shadow: 0 12px 30px -12px rgba(76,170,255,.5); }
+  .btn-ghost { background-color: #fff; box-shadow: inset 0 0 0 1px var(--line); --fill: var(--cta); }
+  .btn .arr { display: inline-block; transition: transform .35s var(--ease); }
+  .btn:hover .arr { transform: translateX(4px) rotate(-45deg); }
+  .btn .back { display: inline-block; transition: transform .35s var(--ease); }
+  .btn:hover .back { transform: translateX(-4px); }
+  .btn .fill { position: absolute; z-index: -1; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; background: var(--fill, #fff); pointer-events: none; transform: translate(-50%, -50%) scale(0); transition: transform .6s var(--ease); }
+
+  .slot { position: relative; overflow: hidden; display: grid; place-items: center; text-align: center; max-width: 100%; background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 12px), var(--tile); border: 1px dashed rgba(22,21,27,.16); }
+  .slot-label { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); background: rgba(255,255,255,.9); padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--line); }
+
+  /* Nav */
+  .nav-wrap { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); z-index: 50; display: flex; justify-content: center; pointer-events: none; height: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .nav { pointer-events: auto; display: flex; align-items: center; gap: clamp(.6rem, 2vw, 1.6rem); height: max-content; background: rgba(255,255,255,.74); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgba(22,21,27,.08); border-radius: 999px; padding: 6px 6px 6px 18px; box-shadow: 0 14px 34px -20px rgba(22,21,27,.45); max-width: 100%; transition: transform .4s var(--ease); }
+  .nav.hide { transform: translateY(-150%); }
+  .logo { font-weight: 800; letter-spacing: -.05em; font-size: 1.15rem; text-decoration: none; }
+  .logo b { color: var(--pink-deep); }
+  .nav ul { display: flex; gap: clamp(.6rem, 2vw, 1.4rem); list-style: none; margin: 0; padding: 0; font-size: .92rem; color: var(--grey); }
+  .nav ul a { text-decoration: none; position: relative; }
+  .nav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep)); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
+  .nav ul a:hover { color: var(--ink); }
+  .nav ul a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .nav .btn { padding: .55rem 1.05rem; font-size: .88rem; }
+
+  /* Hero: the project card, grown to fill the first screen */
+  .hero { padding-block: 100px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  /* Cover: Anshika's 16:9 slide, shown whole with the same rounded frame as the landing page hero */
+  .cover { position: relative; overflow: hidden; border-radius: 26px; background: #262928; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 132px) * 16 / 9)); margin-inline: auto; animation: coverIn 1.1s var(--ease) both; }
+  .cover-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @keyframes coverIn { from { opacity: 0; transform: translateY(30px) scale(.98); } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 900px) { .hero { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
+
+  /* Facts row */
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .facts > div { padding: 1.4rem clamp(16px, 2.5vw, 28px); border-right: 1px solid var(--line); display: grid; gap: .35rem; }
+  .facts > div:last-child { border-right: 0; }
+  .facts b { font-weight: 500; font-size: 1rem; }
+
+  /* Context */
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
+  .two p { margin: 0 0 1rem; color: #3f3d48; max-width: 56ch; }
+  .pullquote { margin: 0; font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -.01em; padding-left: 1.2rem; border-left: 2px solid; border-image: linear-gradient(var(--pink-deep), var(--lav-deep), var(--cta)) 1; }
+
+  /* Challenge: big statement */
+  .hmw { margin: 0; font-size: clamp(2rem, 5.2vw, 4.2rem); line-height: 1; letter-spacing: -.045em; font-weight: 800; text-transform: uppercase; text-wrap: balance; }
+  .hmw .g { background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), #6aa8f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Criteria cards (the four questions) */
+  .crit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  /* Compact question cards: italic title, then the question; height follows the content */
+  .crit h3 { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; color: var(--grey); }
+  /* Minimal white cards: override the gradient set on each card */
+  .crit article { background: #fff !important; border: 1px solid var(--line); }
+  .crit article:hover { box-shadow: 0 24px 40px -28px rgba(22,21,27,.25) !important; }
+  .crit article { position: relative; border-radius: 20px; overflow: hidden; padding: 1.4rem 1.3rem 1.5rem; display: grid; align-content: start; gap: .6rem; background: linear-gradient(165deg, var(--b1), var(--b2)); transition: transform .5s var(--ease), box-shadow .5s; }
+  .crit article:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgba(165,140,240,.6); }
+  .crit .q { margin: 0; font-size: .98rem; line-height: 1.4; color: #2b2a33; max-width: 26ch; }
+  /* Big word sits left, tucked under the bottom edge and slightly faded; on hover it rises into full view */
+  .crit .word, .ifo2 .word { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding-left: 1.1rem; text-align: left; white-space: nowrap; line-height: .78; }
+  .crit .word span, .ifo2 .word span { display: inline-block; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.045em; color: #fff; opacity: .75; transform: translateY(.36em) scaleY(1.4); transform-origin: 0 100%; transition: transform .6s var(--ease), opacity .4s; }
+  .crit article:hover .word span, .ifo2 article:hover .word span { opacity: 1; transform: translateY(-.06em) scaleY(1.4); }
+
+  /* Input -> Feedback -> Output, as three cards in the same family, joined by round links */
+  .ifo2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+  .ifo2 article { position: relative; overflow: hidden; border-radius: 20px; min-height: 360px; padding: 1.3rem 1.3rem 5rem; display: grid; align-content: start; gap: .9rem; background: linear-gradient(165deg, var(--b1), var(--b2)); transition: transform .5s var(--ease), box-shadow .5s; }
+  .ifo2 article:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgba(165,140,240,.6); }
+  .ifo2 .mono { color: #2b2a33; }
+  .ifo2 ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .ifo2 li { font-size: .92rem; color: #2b2a33; padding: .4rem .75rem; border-radius: 999px; background: rgba(255,255,255,.6); transition: background .3s, transform .3s var(--ease); }
+  .ifo2 li:hover { background: #fff; transform: translateY(-2px); }
+  .ifo2 .link { position: relative; z-index: 2; width: 46px; height: 46px; margin-inline: -16px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.1rem; box-shadow: 0 8px 20px -8px rgba(22,21,27,.35); }
+
+  /* Objectives */
+  .obj { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; counter-reset: o; }
+  .obj li { counter-increment: o; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .obj li::before { content: "0" counter(o); font-family: var(--mono); font-size: .8rem; color: var(--grey); padding-top: .2rem; }
+
+  /* Process accordion (same as the landing page) */
+  .steps { border-top: 1px solid var(--line); }
+  .steps details { border-bottom: 1px solid var(--line); position: relative; }
+  .steps details::before { content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep)); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+  .steps details:hover::before, .steps details[open]::before { transform: scaleX(1); }
+  .steps summary { list-style: none; display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding-block: 1.4rem; cursor: pointer; }
+  .steps summary::-webkit-details-marker { display: none; }
+  .steps .n { font-family: var(--mono); font-size: .85rem; color: var(--grey); }
+  .steps .t { font-size: clamp(1.3rem, 2.6vw, 1.9rem); letter-spacing: -.035em; font-weight: 500; transition: transform .45s var(--ease); }
+  .steps summary:hover .t { transform: translateX(10px); }
+  .steps .plus { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: transform .4s var(--ease), background .3s; font-size: 1.1rem; }
+  .steps summary:hover .plus { background: var(--pink-soft); }
+  .steps details[open] .plus { transform: rotate(45deg); background: var(--pink); border-color: var(--pink); }
+  .steps .detail { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; padding-bottom: 1.6rem; }
+  .steps .detail div { grid-column: 2; color: #4a4853; max-width: 66ch; }
+  .steps .detail p { margin: 0 0 .6rem; }
+  .steps .detail ul { margin: 0; padding-left: 1.1rem; }
+
+  /* Input methods */
+  .inputs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .inputs div { border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem; display: grid; gap: .5rem; align-content: start; background: #fff; transition: border-color .3s, background .3s, transform .4s var(--ease); }
+  .inputs div:hover { border-color: var(--pink); background: var(--pink-soft); transform: translateY(-4px); }
+  .inputs b { font-size: 1.3rem; font-weight: 600; letter-spacing: -.03em; }
+  .inputs span { font-size: .9rem; color: var(--grey); }
+  .inputs i { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(150deg, var(--sky-soft), var(--lav-soft)); display: grid; place-items: center; font-style: normal; }
+  .inputs svg { width: 22px; height: 22px; }
+  .note { font-size: .9rem; color: var(--grey); margin: 0; }
+
+  /* Input -> Feedback -> Output */
+  .ifo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  .ifo .box { border-radius: 20px; padding: 1.4rem; display: grid; gap: .7rem; align-content: start; }
+  .ifo .box h3 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.04em; text-transform: uppercase; }
+  .ifo .box p { margin: 0; color: #3f3d48; font-size: .95rem; }
+  .ifo .box ul { margin: 0; padding-left: 1.1rem; color: #4a4853; font-size: .92rem; }
+  .ifo .in { background: var(--pink-soft); } .ifo .fb { background: var(--lav-soft); } .ifo .out { background: var(--sky-soft); }
+  .ifo .arrow { display: grid; place-items: center; font-size: 1.4rem; color: var(--grey); }
+  .chain { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .chain span { padding: .5rem .9rem; border-radius: 999px; background: var(--tile); font-size: .9rem; }
+  .chain em { font-style: normal; color: var(--grey); }
+  .callout { border-radius: 18px; padding: 1.1rem 1.3rem; background: linear-gradient(90deg, var(--pink-soft), var(--lav-soft), var(--sky-soft)); font-size: .98rem; }
+
+  /* Inventory */
+  .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .filters button { font: 500 .88rem var(--sans); border: 1px solid var(--line); background: #fff; color: var(--grey); padding: .5rem .95rem; border-radius: 999px; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+  .filters button:hover { border-color: var(--lav); color: var(--ink); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .filters button small { font-family: var(--mono); opacity: .7; margin-left: .3rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: .92rem; }
+  th { text-align: left; font-family: var(--mono); font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); font-weight: 400; padding: .9rem 1rem; background: var(--tile); }
+  td { padding: .95rem 1rem; border-top: 1px solid var(--line); vertical-align: top; color: #3f3d48; }
+  td:first-child { font-family: var(--mono); color: var(--grey); width: 3.5rem; font-variant-numeric: tabular-nums; }
+  td:nth-child(2) { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  tbody tr { transition: background .25s; }
+  tbody tr:hover { background: #fbfaff; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; padding: .2rem .5rem; border-radius: 6px; margin-bottom: .35rem; }
+  .t-Tap { background: var(--pink-soft); } .t-Slide { background: var(--lav-soft); } .t-Swipe { background: var(--sky-soft); } .t-Drag { background: var(--turq-soft); } .t-Select { background: #fff0e6; }
+
+  /* Visual states */
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .state { border: 1px solid var(--line); border-radius: 20px; padding: 12px; display: grid; gap: .8rem; }
+  .state .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .state .slot { aspect-ratio: 4 / 3; border-radius: 12px; }
+  /* Each pair's frames keep their own aspect ratio, so nothing is cropped */
+  .state figure { margin: 0; display: grid; gap: .5rem; }
+  .state .shot { aspect-ratio: var(--ar, 4 / 3); border-radius: 12px; overflow: hidden; background: var(--bg, #353535); }
+  .state .shot img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .6s var(--ease); }
+  .state:hover .shot img { transform: scale(1.03); }
+  /* An odd last card spans the row instead of sitting alone; its frames keep a modest size */
+  .state:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .state:last-child:nth-child(odd) .pair { max-width: 620px; }
+  .state figcaption { font-family: var(--mono); font-size: .66rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); padding-left: .2rem; }
+  .state figure + figure figcaption { color: var(--lav-deep); }
+  .flow { border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 1rem; }
+  .flow-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; flex-wrap: wrap; padding: .2rem .3rem 0; }
+  .flow-head h3 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
+  .flow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: f; }
+  .flow-steps figure { margin: 0; display: grid; gap: .6rem; }
+  .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow-steps .shot { aspect-ratio: 1728 / 1117; border-radius: 12px; overflow: hidden; background: #2a2c2a; }
+  .flow-steps .shot img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .6s var(--ease); }
+  .flow-steps figure:hover .shot img { transform: scale(1.03); }
+  .flow-steps figcaption { font-size: .9rem; color: #3f3d48; display: flex; gap: .5rem; }
+  .flow-steps figcaption b { font-family: var(--mono); font-size: .75rem; font-weight: 400; color: var(--lav-deep); padding-top: .15rem; }
+  @media (max-width: 640px) { .flow-steps { grid-template-columns: minmax(0, 1fr); } }
+  /* Objectives: plain text flow (a grid here made each highlighted phrase its own cell) */
+  .obj li { display: block; position: relative; padding-left: 3.4rem; }
+  .obj li::before { position: absolute; left: 0; top: 1.2rem; }
+  .state h3 { margin: 0 .3rem .3rem; font-size: 1.05rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .state h3 span { font-family: var(--mono); font-size: .7rem; font-weight: 400; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; align-self: center; }
+
+  /* Evaluation */
+  .rubric td:first-child { font-family: var(--sans); color: var(--ink); font-weight: 500; width: auto; }
+  .rubric td:nth-child(2) { font-weight: 400; color: #3f3d48; white-space: normal; }
+  .score-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .score-scale div { border-radius: 16px; padding: 1rem; display: grid; gap: .3rem; background: var(--tile); }
+  .score-scale b { font-size: 1.8rem; font-weight: 800; letter-spacing: -.04em; }
+  .score-scale span { font-size: .85rem; color: var(--grey); }
+  .score-scale div:first-child { background: linear-gradient(150deg, var(--sky-soft), var(--lav-soft)); }
+  .pending { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--lav-deep); background: var(--lav-soft); padding: .2rem .5rem; border-radius: 6px; white-space: nowrap; }
+
+  /* Principles */
+  .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .principles div { border-radius: 20px; padding: 1.4rem; border: 1px solid var(--line); display: grid; gap: .6rem; align-content: start; transition: transform .4s var(--ease), border-color .3s; }
+  .principles div:hover { transform: translateY(-4px); border-color: var(--lav); }
+  .principles b { font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
+  .principles p { margin: 0; color: var(--grey); font-size: .95rem; }
+
+  /* Outcome */
+  .outcome p { margin: 0 0 1rem; color: #3f3d48; max-width: 60ch; }
+  .next-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .next-list li { padding: .85rem 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; color: #3f3d48; }
+  .next-list li::before { content: "→"; color: var(--lav-deep); }
+  .closing { text-align: center; display: grid; gap: 1.6rem; justify-items: center; }
+  .closing p { margin: 0; font-size: clamp(1.8rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 800; text-transform: uppercase; max-width: 18ch; text-wrap: balance; }
+  .closing p .g { background: linear-gradient(90deg, var(--pink-deep), var(--lav-deep), #6aa8f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ctas { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+
+  .band { background: linear-gradient(90deg, var(--pink), var(--lav), var(--sky)); color: var(--ink); }
+  .band .frame { border-color: rgba(22,21,27,.08); }
+  .band p { margin: 0; padding-block: 1rem; font-size: .9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .band a { text-decoration: none; } .band a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Scroll reveal (only when JS enables it) */
+  .anim .reveal { opacity: 0; transform: translateY(32px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+  .anim .reveal.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 900px) {
+    .crit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ifo, .ifo2 { grid-template-columns: minmax(0, 1fr); }
+    .ifo2 .link { margin: -16px auto; transform: rotate(90deg); }
+    .ifo .arrow { transform: rotate(90deg); padding-block: .2rem; }
+    .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .score-scale { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .two, .states { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .nav ul { display: none; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts > div:nth-child(2) { border-right: 0; }
+    .facts > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .obj, .principles { grid-template-columns: minmax(0, 1fr); }
+    .steps summary { grid-template-columns: 2.6rem minmax(0, 1fr) auto; }
+    .steps .detail { grid-template-columns: minmax(0, 1fr); }
+    .steps .detail div { grid-column: 1; }
+  }
+  /* Starbucks page: full slides shown whole, on the slides' own light grey */
+  .fig { margin: 0; display: grid; gap: .7rem; }
+  .fig img { display: block; width: 100%; height: auto; border-radius: 18px; background: #f2f2f2; box-shadow: 0 0 0 1px var(--line); transition: transform .8s var(--ease), box-shadow .5s; }
+  .fig:hover img { transform: scale(1.01); box-shadow: 0 30px 50px -34px rgba(22,21,27,.35), 0 0 0 1px var(--line); }
+  .fig figcaption { font-family: var(--mono); font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--grey); }
+  .fig.narrow { max-width: 640px; margin-inline: auto; width: 100%; }
+  .figs-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .cover.sb { aspect-ratio: 1920 / 1104; background: #0b4a3a; width: min(100%, calc((100vh - 132px) * 1920 / 1104)); }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips span { padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--line); font-size: .95rem; background: #fff; }
+  .chips.soft span { background: var(--tile); border-color: transparent; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .trio div { border: 1px solid var(--line); border-radius: 20px; padding: 1.3rem; display: grid; gap: .6rem; align-content: start; transition: transform .4s var(--ease); }
+  .trio div:hover { transform: translateY(-4px); }
+  .trio h3 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.035em; color: var(--grey); }
+  .trio ul { margin: 0; padding-left: 1.1rem; color: #3f3d48; display: grid; gap: .35rem; }
+  @media (max-width: 900px) { .figs-2, .trio { grid-template-columns: minmax(0, 1fr); } }
+  /* no eyebrows, no pills */
+  section .mono:not(.facts .mono) { font-family: inherit; font-size: .98rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: inherit; }
+  .chips { gap: .3rem 0 !important; }
+  .chips span { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 1rem; }
+  .chips span:not(:last-child)::after { content: "·"; margin: 0 .7rem; color: var(--grey); }
+  .soon { background: none !important; color: inherit !important; padding: 0 !important; border-radius: 0 !important; font-weight: 600; }
+  .tag { background: none !important; padding: 0 !important; border-radius: 0 !important; font-family: inherit; font-size: .9rem; font-weight: 600; letter-spacing: 0; text-transform: capitalize; }  /* Problem → solution → outcome spine (one numbered problem list carried through the whole case study) */
+  .pso { --acc: var(--pink-deep, #ef7fa6); --acc-s: var(--pink-soft, #ffeaf2); }
+  .pb-lead { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.95rem); line-height: 1.28; letter-spacing: -.025em; font-weight: 500; max-width: 46ch; text-wrap: pretty; }
+  .pb-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; max-width: 900px; }
+  .pb-meta div { border-left: 2px solid var(--acc); padding-left: 1rem; }
+  .pb-meta b { display: block; font-size: 1rem; margin-bottom: .25rem; }
+  .pb-meta p { margin: 0; color: var(--grey, #6f6d78); }
+  .pb-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .pb-list article { background: var(--tile, #f7f5f8); border-radius: 18px; padding: 1.3rem 1.3rem 1.4rem; display: grid; gap: .45rem; align-content: start; }
+  .pb-list .n { font-size: 2rem; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--acc); }
+  .pb-list h3 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+  .pb-list p { margin: 0; color: var(--grey, #6f6d78); font-size: .95rem; }
+  .map { display: grid; gap: 10px; }
+  .map-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.25fr); align-items: stretch; gap: 0; }
+  .map-row > div { border-radius: 18px; padding: 1.1rem 1.25rem; display: grid; gap: .3rem; align-content: center; }
+  .map-row .p { background: var(--tile, #f7f5f8); }
+  .map-row .s { background: var(--acc-s); }
+  .map-row .p b, .map-row .s b { font-size: 1rem; letter-spacing: -.015em; }
+  .map-row .p b span, .map-row .s b span { color: var(--acc); margin-right: .35rem; }
+  .map-row p { margin: 0; color: var(--grey, #6f6d78); font-size: .93rem; }
+  .map-row a { font-size: .88rem; color: var(--ink, #16151b); text-decoration: none; border-bottom: 1.5px solid var(--acc); width: max-content; margin-top: .2rem; }
+  .map-row .arr { display: grid; place-items: center; color: var(--acc); font-size: 1.3rem; }
+  .oc { display: grid; gap: 10px; }
+  .oc-row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+  .oc-row > div { border-radius: 18px; padding: 1.1rem 1.25rem; background: var(--tile, #f7f5f8); display: grid; gap: .3rem; align-content: start; }
+  .oc-row > div:nth-child(2) { background: var(--acc-s); }
+  .oc-row b { font-size: 1rem; letter-spacing: -.015em; }
+  .oc-row b span { color: var(--acc); margin-right: .35rem; }
+  .oc-row p { margin: 0; color: var(--grey, #6f6d78); font-size: .93rem; }
+  .oc-head { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; padding-inline: 1.25rem; font-weight: 600; font-size: .9rem; color: var(--grey, #6f6d78); }
+  .oc-note { margin: 0; color: var(--grey, #6f6d78); font-size: .92rem; max-width: 70ch; }
+  @media (max-width: 760px) { .pb-meta, .oc-row, .oc-head { grid-template-columns: 1fr; } .oc-head { display: none; } .map-row { grid-template-columns: 1fr; } .map-row .arr { transform: rotate(90deg); padding-block: .2rem; } }</style>
+</head>
+<body>
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual"; if (!location.hash) { const top0 = () => scrollTo({ top: 0, left: 0, behavior: "instant" }); top0(); addEventListener("DOMContentLoaded", top0); addEventListener("load", top0); addEventListener("pageshow", top0); }</script>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="nav-wrap">
+  <nav class="nav" id="nav" aria-label="Primary">
+    <a class="logo" href="./" data-home>anshika<b>.</b></a>
+    <ul>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#solution">Solution</a></li>
+      <li><a href="#ui">UI</a></li>
+    </ul>
+    <a class="btn btn-cta" href="./#contact" data-home="#contact">Say hi</a>
+  </nav>
+</div>
+
+<main>
+  <div class="hero">
+    <header class="cover sb" aria-labelledby="cs-title">
+      <h1 class="sr-only" id="cs-title">Starbucks: reimagining the Starbucks experience, a service design project</h1>
+      <img class="cover-img" src="sbux/cover.webp" width="1920" height="1104" alt="Cover: STARBUCKS, Service Design Project, Reimagining the Starbucks experience, with a phone showing the chatroom and an iced coffee">
+    </header>
+  </div>
+
+  <!-- Problem statement -->
+  <div class="gutter">
+    <section class="frame pad sec rule pso" id="problem" aria-labelledby="problem-h">
+      <div class="sec-head reveal"><h2 class="h2" id="problem-h">The problem.</h2></div>
+      <p class="pb-lead reveal">Mobile ordering made Starbucks faster, but customers now grab and go. The “third place” the brand was built on is fading, and the app is cluttered and formal, so it gives people no reason to stay in the store.</p>
+      <div class="pb-meta reveal"><div><b>Who it affects</b><p>Regulars who visit often but rarely linger, especially quieter people like Reenna who won't start a conversation.</p></div><div><b>Why it matters</b><p>The café experience is what separates Starbucks from any other coffee. If visits become pure transactions, that difference disappears.</p></div></div>
+      <div class="pb-list reveal"><article><span class="n">1</span><h3>Visits are purely transactional</h3><p>People order, collect and leave. Nothing in the visit invites them to stay.</p></article><article><span class="n">2</span><h3>No easy way to connect</h3><p>Shy, introverted customers have no low-pressure way to talk to others in the store.</p></article><article><span class="n">3</span><h3>The app gets in the way</h3><p>Too many options on one screen, text under 10pt, tiny tap targets and weak hierarchy.</p></article></div>
+    </section>
+  </div>
+  <div class="gutter">
+    <div class="frame facts reveal">
+      <div><span class="mono">Focus</span><b>Service design &amp; experience economy</b></div>
+      <div><span class="mono">Methods</span><b>Service taskflows, persona, UI audit</b></div>
+      <div><span class="mono">Output</span><b>In-store chatroom inside the Starbucks app</b></div>
+      <div><span class="mono">Type</span><b>Concept project</b></div>
+    </div>
+  </div>
+
+  <!-- The idea -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="idea-h">
+      <div class="sec-head reveal"><h2 class="h2" id="idea-h">Starbucks never just sold coffee. <span class="dim">It sold a place to be.</span></h2></div>
+      <div class="story reveal">
+        <p>In the 90s and 2000s, Starbucks became <mark class="hl">the “third place”</mark>: somewhere between home and work to relax, meet people or get things done.</p>
+        <p>It worked because people <mark class="hl">lingered</mark>. Cafés turned into <mark class="hl b">cultural destinations</mark>, especially in cities with few places to just hang out.</p>
+      </div>
+      <figure class="fig reveal"><img src="sbux/idea.webp" alt="Slide: Starbucks the idea and why it worked, with photos of two grand Starbucks interiors" loading="lazy"></figure>
+    </section>
+  </div>
+
+  <!-- The challenge -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="ch-h">
+      <div class="sec-head reveal">
+        <p class="hmw" id="ch-h">People don't linger anymore. <span class="g">They grab and go.</span></p></div>
+      <div class="story reveal">
+        <p>Mobile ordering, takeaway and delivery are quietly <mark class="hl">fading the third place</mark>. The app is fast, but nothing about it feels like sitting in a café.</p>
+      </div>
+      <figure class="fig reveal"><img src="sbux/challenge.webp" alt="Slide: the challenge now, with an illustration of baristas and a phone order, and screens from the current Starbucks app" loading="lazy"></figure>
+      <div class="crit">
+        <article class="reveal"><h3>Inviting</h3><p class="q">How can digital touchpoints feel as inviting as a café table?</p></article>
+        <article class="reveal" style="--d:.08s"><h3>Warmth</h3><p class="q">How can the warmth of in-store conversations extend online?</p></article>
+        <article class="reveal" style="--d:.16s"><h3>Access</h3><p class="q">How can people with special needs benefit from the online shift?</p></article>
+        <article class="reveal" style="--d:.24s"><h3>Waiting</h3><p class="q">How can wait times be made engaging through digital touchpoints?</p></article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Research -->
+  <div class="gutter">
+    <section class="frame pad sec rule" id="research" aria-labelledby="as-h">
+      <div class="sec-head reveal"><h2 class="h2" id="as-h">Mapping a real visit, <span class="dim">from walking in to walking out.</span></h2></div>
+      <div class="story reveal">
+        <p>Customers decide <mark class="hl">on their own, with no one else's opinion</mark>. Doubts mean approaching the barista, which is hard with <mark class="hl">language barriers or shyness</mark>.</p>
+        <p>Then comes the wait: hovering by the counter so they <mark class="hl b">don't miss their name</mark>, bored, and too awkward to talk to strangers.</p>
+      </div>
+      <div class="figs-2">
+        <figure class="fig reveal"><img src="sbux/as-is-1.png" alt="As-is taskflow part 1: discovery, exploration, customization and decision, with insights about deciding alone and approaching the barista" loading="lazy"><figcaption>Discovery → decision</figcaption></figure>
+        <figure class="fig reveal" style="--d:.08s"><img src="sbux/as-is-2.png" alt="As-is taskflow part 2: interaction, payment, waiting, fulfillment and consumption, with insights about awkward waiting and boredom" loading="lazy"><figcaption>Interaction → consumption</figcaption></figure>
+      </div>
+    </section>
+  </div>
+
+  <!-- Persona -->
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="pp-h">
+      <div class="sec-head reveal"><h2 class="h2" id="pp-h">Meet Reenna, <span class="dim">26, a regular who always orders the same thing.</span></h2></div>
+      <div class="chips reveal"><span>Introverted</span><span>Indecisive</span><span>Shy</span></div>
+      <div class="story reveal">
+        <p>She'd love to try something new but is <mark class="hl">scared of a bad drink</mark>, feels awkward sitting alone, and finds it <mark class="hl">too hard to approach people</mark>. So she mostly takes away.</p>
+      </div>
+      <figure class="fig reveal"><img src="sbux/persona.webp" alt="Customer profile slide for Reenna with introduction, needs, pain points and opportunities" loading="lazy"></figure>
+      <div class="trio">
+        <div class="reveal"><h3>Needs</h3><ul><li>Real opinions on what to try</li><li>An easy way to break the ice</li><li>Something to do while waiting</li></ul></div>
+        <div class="reveal" style="--d:.06s"><h3>Pain points</h3><ul><li>Staff push drinks they profit from</li><li>Talking to strangers can feel unsafe</li><li>Can't wear headphones or she'll miss her name</li></ul></div>
+        <div class="reveal" style="--d:.12s"><h3>Opportunities</h3><ul><li>A space where identity stays private</li><li>Shape the store's playlist</li><li>Ask for and give recommendations anonymously</li></ul></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- UI -->
+  <div class="gutter">
+    <section class="frame pad sec rule" id="ui" aria-labelledby="ui-h">
+      <div class="sec-head reveal"><h2 class="h2" id="ui-h">Packed, small and formal.</h2></div>
+      <div class="chips soft reveal"><span>Too many options on one screen</span><span>Text under 10pt</span><span>Tiny tap targets</span><span>3–4 font styles</span><span>Weak iconography</span><span>Drink photos lost in busy backgrounds</span></div>
+      <figure class="fig narrow reveal"><img src="sbux/as-is-ui.webp" alt="Annotated audit of four current Starbucks app screens" loading="lazy"></figure>
+    </section>
+  </div>
+
+  <!-- Problem to solution -->
+  <div class="gutter">
+    <section class="frame pad sec rule pso" aria-labelledby="map-h">
+      <div class="sec-head reveal"><h2 class="h2" id="map-h">Every part of the solution answers one problem.</h2></div>
+      <div class="map reveal"><div class="map-row"><div class="p"><b><span>1</span>Visits are purely transactional</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>An in-store chatroom that only unlocks inside the café</b><p>Being there becomes the point: the room exists only while you're in the store.</p><a href="#tb-h">See how it works ↓</a></div></div><div class="map-row"><div class="p"><b><span>2</span>No easy way to connect</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>Light, optional conversation</b><p>Music, prompts and reactions let people join in without having to start a conversation.</p><a href="#ru-h">See how it works ↓</a></div></div><div class="map-row"><div class="p"><b><span>3</span>The app gets in the way</b></div><div class="arr" aria-hidden="true">→</div><div class="s"><b>A cleaner design system and home screen</b><p>Larger type, bigger targets and fewer choices per screen, with the chatroom up front.</p><a href="#ds-h">See how it works ↓</a></div></div></div>
+    </section>
+  </div>
+  <!-- To-be -->
+  <div class="gutter">
+    <section class="frame pad sec rule" id="solution" aria-labelledby="tb-h">
+      <div class="sec-head reveal"><h2 class="h2" id="tb-h">A chatroom that only exists <span class="dim">inside the store.</span></h2></div>
+      <div class="story reveal">
+        <p>Customers join a <mark class="hl">virtual community</mark> that only opens on the <mark class="hl">store's wifi</mark>, with a name and picture of their choice so their <mark class="hl b">identity stays private</mark>.</p>
+        <p>They share drinks and get reactions, vote on the store's music, and get an <mark class="hl">order-ready notification</mark>, so they can relax anywhere instead of hovering at the counter.</p>
+      </div>
+      <figure class="fig narrow reveal"><img src="sbux/to-be.webp" alt="To-be service taskflow with new engagement steps: enters chatroom, goes live anonymously, asks for recommendations, and sees an in-app order-ready prompt" loading="lazy"></figure>
+    </section>
+  </div>
+
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="ds-h">
+      <div class="sec-head reveal"><h2 class="h2" id="ds-h">Poppins, Starbucks greens, <span class="dim">and a warm coffee accent.</span></h2></div>
+      <figure class="fig reveal"><img src="sbux/design-system.png" alt="Design system: 16pt margins and 20pt gutters on a phone grid, Poppins type scale, primary greens, secondary greys, accent tans and components" loading="lazy"></figure>
+    </section>
+  </div>
+
+  <div class="gutter">
+    <section class="frame pad sec rule" aria-labelledby="ru-h">
+      <div class="sec-head reveal"><h2 class="h2" id="ru-h">The chatroom, <span class="dim">right on the home screen.</span></h2></div>
+      <div class="story reveal"><p>A <mark class="hl">live preview with a Join prompt</mark> sits at the top, and categories get <mark class="hl">vibrant, popping visuals</mark>.</p></div>
+      <figure class="fig reveal"><img src="sbux/reimagined.png" alt="Reimagined home screen with a chatroom preview, join prompt and illustrated categories" loading="lazy"></figure>
+      <figure class="fig reveal"><img src="sbux/onboarding.webp" alt="Onboarding to the chatroom: connect to store wifi, then set up a profile picture and username" loading="lazy"><figcaption>Onboarding: connect to store wifi → set up profile → join</figcaption></figure>
+      <figure class="fig reveal"><img src="sbux/chatroom.webp" alt="Chatroom features: messages, shared drink cards with add item, drink picker and quick prompts" loading="lazy"><figcaption>Chatroom: share drinks, react, add to cart</figcaption></figure>
+      <figure class="fig reveal"><img src="sbux/music.webp" alt="Music suggesting: pick a song, share it in chat, live votes and an order almost ready notification" loading="lazy"><figcaption>Music: suggest, vote, and get the order-ready ping</figcaption></figure>
+    </section>
+  </div>
+
+  <!-- Outcome -->
+  <div class="gutter">
+    <section class="frame pad sec rule pso" id="outcome" aria-labelledby="oc-h">
+      <div class="sec-head reveal"><h2 class="h2" id="oc-h">Outcome: the same three problems, closed.</h2></div>
+      <p class="oc-note reveal">This is a concept project, so these are the intended changes and the measures that would prove them, not shipped results.</p>
+      <div class="oc reveal"><div class="oc-head"><span>The problem</span><span>What changes</span><span>How we'll know</span></div><div class="oc-row"><div><b><span>1</span>Visits are purely transactional</b></div><div><b>A reason to stay</b><p>The chatroom turns a pickup into time spent in the café.</p></div><div><p>Average in-store dwell time, repeat in-store visits</p></div></div><div class="oc-row"><div><b><span>2</span>No easy way to connect</b></div><div><b>Connection without pressure</b><p>Quiet customers can take part on their own terms.</p></div><div><p>Share of in-store customers who join or react in the chatroom</p></div></div><div class="oc-row"><div><b><span>3</span>The app gets in the way</b></div><div><b>An app that's easy to use</b><p>Readable, tappable screens with a clear hierarchy.</p></div><div><p>Order completion time and mis-taps, before and after</p></div></div></div>
+    </section>
+  </div>
+  <div class="gutter">
+    <section class="frame pad sec rule closing reveal">
+      <p>Bringing back <span class="g">the third place,</span> one chat at a time.</p>
+      <div class="ctas">
+        <a class="btn btn-ghost" href="./#work" data-home="#work"><span class="back">←</span> Back to all work</a>
+        <a class="btn btn-cta" href="./#contact" data-home="#contact">Let's talk <span class="arr">→</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="band gutter"><div class="frame pad"><p><span>Designed to express.</span><a href="#" id="toTop">Back to top ↑</a></p></div></div>
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-home]').forEach(a => { a.href = 'index.html' + (a.dataset.home || ''); });
+  document.getElementById('toTop').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0 }); });
+
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    document.documentElement.classList.add('anim');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08, rootMargin: '0px 0px -5% 0px' });
+    reveals.forEach(el => io.observe(el));
+  }
+
+  const progress = document.getElementById('progress'), nav = document.getElementById('nav');
+  let lastY = scrollY, ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    nav.classList.toggle('hide', y > lastY && y > 400);
+    lastY = y;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* Buttons: solid ripple fill from the pointer, as on the landing page */
+  document.querySelectorAll('.btn').forEach(b => {
+    const fill = document.createElement('span'); fill.className = 'fill'; fill.setAttribute('aria-hidden', 'true'); b.prepend(fill);
+    const place = (x, y) => {
+      const r = b.getBoundingClientRect(), cx = x - r.left, cy = y - r.top;
+      const d = 2 * Math.hypot(Math.max(cx, r.width - cx), Math.max(cy, r.height - cy)) + 2;
+      fill.style.left = cx + 'px'; fill.style.top = cy + 'px'; fill.style.width = fill.style.height = d + 'px';
+    };
+    b.addEventListener('pointerenter', e => {
+      fill.style.transition = 'none'; place(e.clientX, e.clientY);
+      fill.style.transform = 'translate(-50%, -50%) scale(0)'; void fill.offsetWidth;
+      fill.style.transition = ''; fill.style.transform = 'translate(-50%, -50%) scale(1)';
+    });
+    b.addEventListener('pointerleave', () => { fill.style.transform = 'translate(-50%, -50%) scale(0)'; });
+  });
+})();
+</script>
+</body>
+</html>
